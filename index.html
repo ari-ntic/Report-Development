@@ -9041,3 +9041,55 @@ body { background-color:#eff6ff !important; }
 </style>
 
 
+
+
+<style id="dev-modal-header-centering-v2">
+/* Desktop only: keep modal headings at the left and paging/count controls at the true center. */
+@media (min-width:601px) {
+  #reportsModalOverlay .gallery-modal-header,
+  #galleryModalOverlay .gallery-modal-header {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important;
+    align-items:center !important;
+    justify-content:stretch !important;
+    column-gap:8px !important;
+    position:relative !important;
+  }
+  #reportsModalOverlay .gallery-modal-header > :first-child,
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-title {
+    grid-column:1 !important; justify-self:start !important; text-align:left !important; min-width:0 !important;
+  }
+  #reportsModalOverlay .gallery-modal-header > :nth-child(2),
+  #galleryModalOverlay .gallery-modal-header > .photo-pagination {
+    grid-column:2 !important; justify-self:center !important; margin-left:0 !important; margin-right:0 !important; text-align:center !important;
+  }
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn { font-size:0 !important; }
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn > * { display:none !important; }
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before {
+    content:"×" !important; display:block !important; font-family:Arial,sans-serif !important; font-size:24px !important; font-weight:400 !important; line-height:1 !important;
+  }
+}
+</style>
+<style id="dev-gallery-header-centering-fix-v1">
+@media(min-width:601px){#galleryModalOverlay .gallery-modal-header>.gallery-modal-title{grid-column:1!important;justify-self:start!important}#galleryModalOverlay .gallery-modal-header>#galleryPagination,#galleryModalOverlay .gallery-modal-header>.photo-pagination{grid-column:2!important;justify-self:center!important}#galleryModalOverlay .gallery-modal-header>.gallery-modal-close-btn{grid-column:3!important;justify-self:end!important}}
+</style>
+<script id="dev-followup-author-space-v2">
+(function(){
+  function cleanFollowupAuthorSeparators(){
+    var root=document.getElementById("activityPanel");
+    if(!root)return;
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),node;
+    while((node=walker.nextNode())){
+      var next=node.nodeValue.replace(/(\d{4}-\d{2}-\d{2})\s*[・·•]\s*/g,"$1 ");
+      if(next!==node.nodeValue)node.nodeValue=next;
+    }
+  }
+  function start(){
+    var root=document.getElementById("activityPanel");
+    if(!root)return;
+    cleanFollowupAuthorSeparators();
+    new MutationObserver(cleanFollowupAuthorSeparators).observe(root,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
