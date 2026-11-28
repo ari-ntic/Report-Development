@@ -9115,3 +9115,21 @@ body { background-color:#eff6ff !important; }
  document.addEventListener('touchstart',touchStart,{capture:true,passive:true});document.addEventListener('touchmove',touchMove,{capture:true,passive:false});document.addEventListener('touchend',touchEnd,{capture:true,passive:true});document.addEventListener('touchcancel',touchEnd,{capture:true,passive:true});document.addEventListener('wheel',wheel,{capture:true,passive:false});
 })();
 </script>
+
+
+<script id="dev-followup-author-space-all-panels-v1">
+(function(){
+  function clean(){
+    ["attentionPanel","activityPanel"].forEach(function(id){
+      var root=document.getElementById(id);if(!root)return;
+      var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),node;
+      while((node=walker.nextNode())){
+        var next=node.nodeValue.replace(/(\d{4}-\d{2}-\d{2})\s*[・·•]\s*/g,"$1 ");
+        if(next!==node.nodeValue)node.nodeValue=next;
+      }
+    });
+  }
+  function start(){clean();["attentionPanel","activityPanel"].forEach(function(id){var root=document.getElementById(id);if(root)new MutationObserver(clean).observe(root,{subtree:true,childList:true,characterData:true});});}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
