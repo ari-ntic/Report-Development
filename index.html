@@ -9093,3 +9093,25 @@ body { background-color:#eff6ff !important; }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
+
+
+<script id="dev-nested-scroll-handoff-v1">
+(function(){
+ 'use strict'; if(window.__devNestedScrollHandoffV1)return; window.__devNestedScrollHandoffV1=true;
+ var pending=new WeakMap(),active=null,canContain=!!(window.CSS&&CSS.supports&&CSS.supports('overscroll-behavior-y','contain'));
+ function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+1}
+ function innerAt(node){for(var el=node&&node.nodeType===1?node:node&&node.parentElement;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement)if(scrollable(el))return el;return null}
+ function outerOf(inner){for(var el=inner&&inner.parentElement;el;el=el.parentElement){if(el===document.body||el===document.documentElement||el===document.scrollingElement){var root=document.scrollingElement||document.documentElement;return root.scrollHeight>root.clientHeight+1?root:null}if(scrollable(el))return el}return null}
+ function contain(el){if(el)el.style.setProperty('overscroll-behavior-y','contain','important')}
+ function allow(el){if(el)el.style.setProperty('overscroll-behavior-y','auto','important')}
+ function atEdge(el,dir){var max=el.scrollHeight-el.clientHeight;return dir>0?el.scrollTop>=max-1:el.scrollTop<=1}
+ function touchStart(e){if(!e.touches||e.touches.length!==1){active=null;return}var inner=innerAt(e.target);if(!inner||!outerOf(inner)){active=null;return}contain(inner);var lock=pending.get(inner)||0,t=e.touches[0];active={inner:inner,lock:lock,edge:0,moved:false,routed:false,axis:'',startX:t.clientX,startY:t.clientY,lastX:t.clientX,lastY:t.clientY,started:e.timeStamp};if(lock)allow(inner)}
+ function touchMove(e){if(!active||!e.touches||e.touches.length!==1)return;var g=active,t=e.touches[0],dx=t.clientX-g.startX,dy=t.clientY-g.startY;if(!g.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;g.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'}if(g.axis!=='y')return;var step=t.clientY-g.lastY,dir=step<0?1:-1;g.moved=true;g.lastDir=dir;if(g.lock){if(dir===g.lock){g.routed=true;pending.delete(g.inner);allow(g.inner);e.stopPropagation();g.lastY=t.clientY;return}pending.delete(g.inner);g.lock=0;contain(g.inner)}
+ /* Let long-press caret dragging in text fields remain native. */
+ if(e.target.matches&&e.target.matches('textarea,input,[contenteditable="true"]')&&e.timeStamp-g.started>150){e.stopImmediatePropagation();g.lastY=t.clientY;return}
+ var delta=g.lastY-t.clientY,max=g.inner.scrollHeight-g.inner.clientHeight,next=g.inner.scrollTop+delta,cross=next<0||next>max;if(atEdge(g.inner,dir)||cross){g.edge=dir;e.stopImmediatePropagation();if(!canContain){e.preventDefault();if(cross)g.inner.scrollTop=Math.max(0,Math.min(max,next))}}g.lastY=t.clientY;g.lastX=t.clientX}
+ function touchEnd(){if(!active)return;var g=active;if(!g.routed&&g.moved&&g.lastDir&&(g.edge||atEdge(g.inner,g.lastDir)))pending.set(g.inner,g.edge||g.lastDir);contain(g.inner);active=null}
+ function wheel(e){if(Math.abs(e.deltaY)<1||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;var inner=innerAt(e.target);if(!inner||!outerOf(inner))return;contain(inner);var dir=e.deltaY>0?1:-1,lock=pending.get(inner)||0;if(lock===dir){pending.delete(inner);allow(inner);e.stopPropagation();requestAnimationFrame(function(){contain(inner)});return}if(lock)pending.delete(inner);var amount=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1),max=inner.scrollHeight-inner.clientHeight,next=inner.scrollTop+amount;if(atEdge(inner,dir)||next<0||next>max){e.preventDefault();e.stopPropagation();if(next<0||next>max)inner.scrollTop=Math.max(0,Math.min(max,next));pending.set(inner,dir)}}
+ document.addEventListener('touchstart',touchStart,{capture:true,passive:true});document.addEventListener('touchmove',touchMove,{capture:true,passive:false});document.addEventListener('touchend',touchEnd,{capture:true,passive:true});document.addEventListener('touchcancel',touchEnd,{capture:true,passive:true});document.addEventListener('wheel',wheel,{capture:true,passive:false});
+})();
+</script>
