@@ -9141,13 +9141,35 @@ body { background-color:#eff6ff !important; }
 
 
 <!-- Development: keep one wheel gesture inside the panel, then hand the next gesture to the page. -->
+<style id="dev-desktop-summary-height">
+@media (min-width: 1001px) {
+  #reportsSummaryPanel {
+    box-sizing: border-box;
+    height: 763px;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #reportsSummaryPanel > :first-child {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  #reportsSummaryPanel .table-wrapper {
+    align-self: start;
+    max-height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+  }
+}
+</style>
 <script id="dev-scroll-edge-handoff-v6">
 (function(){
  'use strict';
  if(window.__devScrollEdgeHandoffV6)return;window.__devScrollEdgeHandoffV6=true;
  var touchPending=new WeakMap(),wheelState=new WeakMap(),scrollEndBound=new WeakSet(),active=null,WHEEL_IDLE=40,PAGE_IDLE=180;
  function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+1}
- function inHomePanel(el){return !!(el.closest&&el.closest('#attentionPanel, #activityPanel, #todoPanel'))}
+ function inHomePanel(el){return !!(el.closest&&(el.closest('#attentionPanel, #activityPanel, #todoPanel') || (window.matchMedia('(min-width: 1001px)').matches && el.closest('#reportsSummaryPanel'))))}
  function innerAt(node){for(var el=node&&node.nodeType===1?node:node&&node.parentElement;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement)if(scrollable(el)&&inHomePanel(el))return el;return null}
  function outerOf(inner){for(var el=inner&&inner.parentElement;el;el=el.parentElement){if(el===document.body||el===document.documentElement||el===document.scrollingElement){var root=document.scrollingElement||document.documentElement;return root.scrollHeight>root.clientHeight+1?root:null}if(scrollable(el))return el}return null}
  function contain(el){if(el)el.style.setProperty('overscroll-behavior-y','contain','important')}
