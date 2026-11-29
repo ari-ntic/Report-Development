@@ -8911,8 +8911,7 @@ body { background-color:#eff6ff !important; }
 
 <style id="dev-editor-content-edge-alignment-v1">
 /* Align the editor body with the full-width header rule and footer; retain wheel/touch scrolling without a reserved scrollbar gutter. */
-#packageManagerOverlay .package-scroll-body { padding-left:0 !important; padding-right:0 !important; scrollbar-gutter:auto !important; scrollbar-width:none !important; }
-#packageManagerOverlay .package-scroll-body::-webkit-scrollbar { display:none !important; width:0 !important; height:0 !important; }
+#packageManagerOverlay .package-scroll-body { padding-left:0 !important; padding-right:0 !important; overflow-y:auto !important; scrollbar-gutter:auto !important; scrollbar-width:auto !important; }
 #packageManagerOverlay #editorReportDate { width:100% !important; min-width:0 !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box !important; }
 #packageManagerOverlay #editorReportDate > .event-date-section { width:100% !important; min-width:0 !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box !important; }
 </style>
