@@ -3404,6 +3404,7 @@ input[type="checkbox"], input[type="file"], select, button:not(:disabled), a[hre
 
   window.onload = function() {
     setupRevisionControls();
+    loadRecentFollowUps();
     loadJurnalBootstrap();
     google.script.run
       .withSuccessHandler(function(data) {
@@ -4907,9 +4908,9 @@ function changeLanguage(lang) {
   }
 
 
-  function applyDashboardData(data) {
+  function applyDashboardData(data, followUpsAlreadyRequested = false) {
     dashboardDataReady=true;lastDashboardData = data || { attentionList: [], latestActivity: [], latestPhotos: [] };
-    loadRecentFollowUps();
+    if (!followUpsAlreadyRequested) loadRecentFollowUps();
     renderAttentionList(lastDashboardData.attentionList);
     
     renderPhotoGallery(lastDashboardData.latestPhotos);
@@ -4938,7 +4939,7 @@ function changeLanguage(lang) {
           if (!eventDateValue) eventDateValue = serverToday;
           renderEventDate();
         }
-        applyDashboardData(result.dashboard);
+        applyDashboardData(result.dashboard, true);
         applyJurnalPageData(result.jurnalPage, false);
         primeReportPage(result.jurnalPage);
         markMainLoadReady("journal");
@@ -4946,18 +4947,18 @@ function changeLanguage(lang) {
       .withFailureHandler(function(err) {
         console.error('getJurnalBootstrap failed:', err);
         if (requestSequence !== jurnalRequestSequence) return;
-        loadDashboard();
+        loadDashboard(true);
         loadJurnalPage();
       })
       .getJurnalBootstrap();
   }
 
-  function loadDashboard() {
+  function loadDashboard(followUpsAlreadyRequested = false) {
     invalidateMenuData();
     galleryPageCache = {};
     google.script.run
       .withSuccessHandler(function(data) {
-        applyDashboardData(data);
+        applyDashboardData(data, followUpsAlreadyRequested);
       })
       .withFailureHandler(function(err) {
         console.error('getDashboardData failed:', err);const failed=escapeHtml(i18n[currentLang].loadError||i18n[currentLang].errServer);document.getElementById('attentionList').innerHTML='<div class="attention-empty">'+failed+'</div>';document.getElementById('photoGallery').innerHTML='<div class="photo-empty" style="grid-column:1 / -1;">'+failed+'</div>';
