@@ -2107,8 +2107,17 @@ body { background-color:#eff6ff !important; }
 (function(){
  'use strict';
  if(window.__devScrollEdgeHandoffV6)return;window.__devScrollEdgeHandoffV6=true;
+
+ // === PENGATURAN TIMING & SENSITIVITAS SCROLL ===
+ const SCROLL_CONFIG = {
+   pauseMs: 80,           // Jeda waktu (ms) sebelum scroll kedua boleh menggulir halaman luar
+   inertiaGapMs: 28,      // Jeda antar-frame momentum trackpad (ms) agar inersia tidak tembus
+   spikeRatio: 1.35,      // Rasio lonjakan kecepatan (1.35 = +35%) untuk mendeteksi sentakan baru
+   edgeTolerancePx: 2     // Toleransi selisih border/subpixel (px)
+ };
+
  var touchPending=new WeakMap(),wheelState=new WeakMap(),lastScroll=new WeakMap(),active=null;
- function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+2}
+ function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+SCROLL_CONFIG.edgeTolerancePx}
  function inHomePanel(el){return !!(el.closest&&el.closest('#attentionPanel, #activityPanel, #todoPanel, #reportsSummaryPanel'))}
  function innerAt(node){for(var el=node&&node.nodeType===1?node:node&&node.parentElement;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement)if(scrollable(el)&&inHomePanel(el))return el;return null}
  function outerOf(inner){for(var el=inner&&inner.parentElement;el;el=el.parentElement){if(el===document.body||el===document.documentElement||el===document.scrollingElement){var root=document.scrollingElement||document.documentElement;return root.scrollHeight>root.clientHeight+1?root:null}if(scrollable(el))return el}return null}
@@ -2116,9 +2125,8 @@ body { background-color:#eff6ff !important; }
  function atEdge(el,dir){var max=Math.max(0,el.scrollHeight-el.clientHeight);return dir>0?el.scrollTop>=max-0.5:el.scrollTop<=0.5}
  function isNewWheelGesture(state,e,abs){
   var dt=e.timeStamp-state.lastTime;
-  if(dt>=120)return true;
-  if(dt>=75&&abs>4)return true;
-  if(dt>=25&&abs>state.minAbs*1.35+3)return true;
+  if(dt>=SCROLL_CONFIG.pauseMs)return true;
+  if(dt>=SCROLL_CONFIG.inertiaGapMs&&abs>state.minAbs*SCROLL_CONFIG.spikeRatio+3)return true;
   return false;
  }
  function wheel(e){
@@ -2137,7 +2145,7 @@ body { background-color:#eff6ff !important; }
     state.mode='page';
     e.preventDefault();handoff(inner,amount);return;
    }
-   if(dt<25&&(e.timeStamp-state.gestureStart)<90&&abs>state.minAbs){
+   if(dt<SCROLL_CONFIG.inertiaGapMs&&(e.timeStamp-state.gestureStart)<90&&abs>state.minAbs){
     state.minAbs=abs;
    }else if(abs<state.minAbs){
     state.minAbs=abs;
@@ -2148,7 +2156,7 @@ body { background-color:#eff6ff !important; }
   var max=Math.max(0,inner.scrollHeight-inner.clientHeight);
   if(atEdge(inner,dir)){
    var recent=lastScroll.get(inner);
-   if(recent&&recent.dir===dir&&e.timeStamp-recent.time<120){
+   if(recent&&recent.dir===dir&&e.timeStamp-recent.time<SCROLL_CONFIG.pauseMs){
     e.preventDefault();
     inner.scrollTop=dir>0?max:0;
     wheelState.set(inner,{dir:dir,mode:'hold',gestureStart:recent.start||e.timeStamp,lastTime:e.timeStamp,minAbs:abs});
