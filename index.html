@@ -9155,10 +9155,13 @@ body { background-color:#eff6ff !important; }
  function armAfterIdle(inner,state,delay,ready){clearTimer(state);state.timer=setTimeout(function(){if(wheelState.get(inner)!==state)return;state.timer=0;if(ready)state.ready=true;else{wheelState.delete(inner);contain(inner)}},delay)}
  function bindScrollEnd(inner){/* Wait for a quiet wheel gap; scrollend can fire mid-momentum at an edge. */}
  function allowChain(el){for(var node=el;node;node=node.parentElement){node.style.setProperty('overscroll-behavior-y','auto','important');if(node===document.body||node===document.documentElement||node===document.scrollingElement)break}}
- function routePage(inner,state){state.mode='page';state.ready=false;armAfterIdle(inner,state,PAGE_IDLE,false)}
+ function routePage(inner,state){clearTimer(state);state.mode='page'}
  function wheel(e){if(Math.abs(e.deltaY)<1||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;var inner=innerAt(e.target);if(!inner||!outerOf(inner))return;e.stopImmediatePropagation();var dir=e.deltaY>0?1:-1,amount=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1),state=wheelState.get(inner);
   if(state&&state.dir!==dir){clearTimer(state);wheelState.delete(inner);contain(inner);state=null}
-  if(state&&state.mode==='page'){e.preventDefault();handoff(inner,amount);armAfterIdle(inner,state,PAGE_IDLE,false);return}
+  if(state&&state.mode==='page'){
+   if(atEdge(inner,dir)){e.preventDefault();handoff(inner,amount);return}
+   wheelState.delete(inner);state=null;
+  }
   if(state&&state.mode==='hold'){if(state.ready){e.preventDefault();routePage(inner,state);handoff(inner,amount);return}e.preventDefault();e.stopImmediatePropagation();armAfterIdle(inner,state,WHEEL_IDLE,true);return}
   contain(inner);var max=inner.scrollHeight-inner.clientHeight,next=inner.scrollTop+amount;
   if(atEdge(inner,dir)||next<0||next>max){e.preventDefault();e.stopImmediatePropagation();if(next<0||next>max)inner.scrollTop=Math.max(0,Math.min(max,next));state={dir:dir,mode:'hold',ready:false,timer:0};wheelState.set(inner,state);bindScrollEnd(inner);armAfterIdle(inner,state,WHEEL_IDLE,true);return}
