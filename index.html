@@ -2116,9 +2116,9 @@ body { background-color:#eff6ff !important; }
  function atEdge(el,dir){var max=Math.max(0,el.scrollHeight-el.clientHeight);return dir>0?el.scrollTop>=max-0.5:el.scrollTop<=0.5}
  function isNewWheelGesture(state,e,abs){
   var dt=e.timeStamp-state.lastTime;
-  if(dt>28)return true;
-  if(dt>16&&(e.deltaMode!==0||abs>=state.lastAbs*0.85))return true;
-  if(abs>state.lastAbs*1.25+3)return true;
+  if(dt>=120)return true;
+  if(dt>=75&&abs>4)return true;
+  if(dt>=25&&abs>state.minAbs*1.35+3)return true;
   return false;
  }
  function wheel(e){
@@ -2132,12 +2132,17 @@ body { background-color:#eff6ff !important; }
    wheelState.delete(inner);state=null;
   }
   if(state&&state.mode==='hold'){
+   var dt=e.timeStamp-state.lastTime;
    if(isNewWheelGesture(state,e,abs)){
     state.mode='page';
     e.preventDefault();handoff(inner,amount);return;
    }
+   if(dt<25&&(e.timeStamp-state.gestureStart)<90&&abs>state.minAbs){
+    state.minAbs=abs;
+   }else if(abs<state.minAbs){
+    state.minAbs=abs;
+   }
    state.lastTime=e.timeStamp;
-   if(abs<state.lastAbs)state.lastAbs=abs;
    e.preventDefault();return;
   }
   var max=Math.max(0,inner.scrollHeight-inner.clientHeight);
@@ -2146,19 +2151,21 @@ body { background-color:#eff6ff !important; }
    if(recent&&recent.dir===dir&&e.timeStamp-recent.time<120){
     e.preventDefault();
     inner.scrollTop=dir>0?max:0;
-    wheelState.set(inner,{dir:dir,mode:'hold',lastTime:e.timeStamp,lastAbs:abs});
+    wheelState.set(inner,{dir:dir,mode:'hold',gestureStart:recent.start||e.timeStamp,lastTime:e.timeStamp,minAbs:abs});
     return;
    }
    e.preventDefault();handoff(inner,amount);return;
   }
   contain(inner);var next=inner.scrollTop+amount;
+  var prev=lastScroll.get(inner);
+  var gStart=(prev&&prev.dir===dir&&e.timeStamp-prev.time<90)?prev.start:e.timeStamp;
   if(next<=0||next>=max){
    e.preventDefault();
    inner.scrollTop=Math.max(0,Math.min(max,next));
-   wheelState.set(inner,{dir:dir,mode:'hold',lastTime:e.timeStamp,lastAbs:abs});
+   wheelState.set(inner,{dir:dir,mode:'hold',gestureStart:gStart,lastTime:e.timeStamp,minAbs:abs});
    return;
   }
-  lastScroll.set(inner,{dir:dir,time:e.timeStamp});
+  lastScroll.set(inner,{dir:dir,time:e.timeStamp,start:gStart});
  }
  function handoff(inner,amount){var node=inner,remaining=amount,root=document.scrollingElement||document.documentElement;for(var i=0;i<8&&Math.abs(remaining)>.5;i++){var outer=outerOf(node);if(!outer)return;var before=outer.scrollTop,max=Math.max(0,outer.scrollHeight-outer.clientHeight),after=Math.max(0,Math.min(max,before+remaining)),moved=after-before;if(moved){outer.scrollTop=after;remaining-=moved}if(Math.abs(remaining)<.5||outer===root||outer===document.body||outer===document.documentElement)return;node=outer}}
  function touchStart(e){if(!e.touches||e.touches.length!==1){active=null;return}var inner=innerAt(e.target);if(!inner||!outerOf(inner)){active=null;return}var t=e.touches[0];active={inner:inner,lock:touchPending.get(inner)||0,axis:'',startY:t.clientY,lastY:t.clientY,started:e.timeStamp,edge:0,lastDir:0,routed:false,scrolledInner:false}}
