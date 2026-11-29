@@ -669,7 +669,7 @@ function changeLanguage(lang) {
 
     if (lastJurnalPageResult) {
       renderEntriesTable(lastJurnalPageResult.entries);
-      renderSummaryTable(latestTop5Summary.length > 0 ? latestTop5Summary : lastJurnalPageResult.entries);
+      renderSummaryTable((Array.isArray(lastDashboardData.latestReports) || latestTop5Summary.length > 0) ? latestTop5Summary : lastJurnalPageResult.entries);
       renderPagination(lastJurnalPageResult.currentPage, lastJurnalPageResult.totalPages);
       updateCountBadge(lastJurnalPageResult);
     }
@@ -1994,17 +1994,21 @@ function changeLanguage(lang) {
     renderAttentionList(lastDashboardData.attentionList);
     
     renderPhotoGallery(lastDashboardData.latestPhotos);
+    if (Array.isArray(lastDashboardData.latestReports)) {
+      latestTop5Summary = lastDashboardData.latestReports;
+      renderSummaryTable(latestTop5Summary);
+    }
   }
 
   let jurnalRequestSequence = 0;
   function applyJurnalPageData(result, isFilterActive) {
     lastJurnalPageResult = result;
     currentPage = result.currentPage;
-    if (!isFilterActive && result.entries && result.entries.length > 0) {
+    if (!Array.isArray(lastDashboardData.latestReports) && !isFilterActive && result.entries && result.entries.length > 0) {
       latestTop5Summary = result.entries.slice(0, 5);
     }
     renderEntriesTable(result.entries);
-    renderSummaryTable(latestTop5Summary.length > 0 ? latestTop5Summary : result.entries);
+    renderSummaryTable((Array.isArray(lastDashboardData.latestReports) || latestTop5Summary.length > 0) ? latestTop5Summary : result.entries);
     renderPagination(result.currentPage, result.totalPages);
     updateCountBadge(result);
   }
