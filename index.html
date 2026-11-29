@@ -388,7 +388,7 @@
             </tr>
           </thead>
           <tbody id="summaryTableBody">
-            <tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:20px;">データを読み込んでいます...</td></tr>
+            <tr class="summary-loading-row"><td colspan="4" style="color:#94a3b8; padding:20px;"><span role="status">データを読み込んでいます<span class="dev-loading-dots" aria-hidden="true"><span class="dev-loading-dot">.</span><span class="dev-loading-dot">.</span><span class="dev-loading-dot">.</span></span></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -2096,6 +2096,12 @@ body { background-color:#eff6ff !important; }
 }
 </style>
 <style id="dev-desktop-summary-height">
+#reportsSummaryPanel #summaryTableBody .summary-loading-row > td {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+
 @media (min-width: 1001px) {
   #reportsSummaryPanel {
     box-sizing: border-box;
