@@ -2096,6 +2096,11 @@ body { background-color:#eff6ff !important; }
 }
 </style>
 <style id="dev-desktop-summary-height">
+#reportsSummaryPanel #summaryTableBody .summary-loading-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100% !important;
+}
 #reportsSummaryPanel #summaryTableBody .summary-loading-row > td {
   grid-column: 1 / -1 !important;
   width: 100% !important;
