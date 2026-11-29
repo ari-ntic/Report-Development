@@ -2678,10 +2678,8 @@ input[type="checkbox"], input[type="file"], select, button:not(:disabled), a[hre
 <div class="gallery-modal-overlay" id="todoModalOverlay" onclick="handleTodoModalBackdrop(event)">
   <div class="gallery-modal-box" onclick="event.stopPropagation()" style="max-width: 650px; height: auto; max-height: 85vh;">
     <div class="gallery-modal-header">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div class="gallery-modal-title">☑️ 全タスク一覧 (All To-Do)</div>
-        <small id="todoModalCountBadge" style="color:#2563eb; font-weight:600;">読み込み中...</small>
-      </div>
+      <div class="gallery-modal-title">☑️ 全タスク一覧 (All To-Do)</div>
+      <small id="todoModalCountBadge" style="color:#2563eb; font-weight:600;">読み込み中...</small>
       <button type="button" class="gallery-modal-close-btn" onclick="closeTodoModal()">✕ 閉じる</button>
     </div>
 
@@ -9141,6 +9139,15 @@ body { background-color:#eff6ff !important; }
 
 
 <!-- Development: keep one wheel gesture inside the panel, then hand the next gesture to the page. -->
+<style id="dev-todo-count-center">
+#todoModalOverlay .gallery-modal-header { position: relative; }
+#todoModalCountBadge { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+@media (max-width: 560px) {
+  #todoModalOverlay .gallery-modal-header { display: grid; padding-right: 0 !important; row-gap: 4px; }
+  #todoModalOverlay .gallery-modal-title { padding-right: 48px; }
+  #todoModalCountBadge { position: static; transform: none; justify-self: center; white-space: normal; }
+}
+</style>
 <style id="dev-desktop-summary-height">
 @media (min-width: 1001px) {
   #reportsSummaryPanel {
