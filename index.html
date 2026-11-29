@@ -9153,10 +9153,10 @@ body { background-color:#eff6ff !important; }
  function atEdge(el,dir){var max=Math.max(0,el.scrollHeight-el.clientHeight);return dir>0?el.scrollTop>=max-1:el.scrollTop<=1}
  function clearTimer(state){if(state&&state.timer){clearTimeout(state.timer);state.timer=0}}
  function armAfterIdle(inner,state,delay,ready){clearTimer(state);state.timer=setTimeout(function(){if(wheelState.get(inner)!==state)return;state.timer=0;if(ready)state.ready=true;else{wheelState.delete(inner);contain(inner)}},delay)}
- function bindScrollEnd(inner){if(scrollEndBound.has(inner))return;scrollEndBound.add(inner);inner.addEventListener('scrollend',function(){var state=wheelState.get(inner);if(!state||state.mode!=='hold')return;clearTimer(state);state.ready=true})}
+ function bindScrollEnd(inner){/* Wait for a quiet wheel gap; scrollend can fire mid-momentum at an edge. */}
  function allowChain(el){for(var node=el;node;node=node.parentElement){node.style.setProperty('overscroll-behavior-y','auto','important');if(node===document.body||node===document.documentElement||node===document.scrollingElement)break}}
  function routePage(inner,state){state.mode='page';state.ready=false;clearTimer(state);allowChain(inner);armAfterIdle(inner,state,PAGE_IDLE,false)}
- function wheel(e){if(Math.abs(e.deltaY)<1||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;var inner=innerAt(e.target);if(!inner||!outerOf(inner))return;var dir=e.deltaY>0?1:-1,amount=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1),state=wheelState.get(inner);
+ function wheel(e){if(Math.abs(e.deltaY)<1||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;var inner=innerAt(e.target);if(!inner||!outerOf(inner))return;e.stopImmediatePropagation();var dir=e.deltaY>0?1:-1,amount=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1),state=wheelState.get(inner);
   if(state&&state.dir!==dir){clearTimer(state);wheelState.delete(inner);contain(inner);state=null}
   if(state&&state.mode==='page'){allowChain(inner);e.stopImmediatePropagation();armAfterIdle(inner,state,PAGE_IDLE,false);return}
   if(state&&state.mode==='hold'){if(state.ready){routePage(inner,state);e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();armAfterIdle(inner,state,WHEEL_IDLE,true);return}
