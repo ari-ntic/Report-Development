@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -24,7 +22,7 @@
 })();
 </script>
 
-  <title>📓 技能実習生・特定技能 報告記録</title>
+  <title>NTIC 報告記録</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="report-layout.css">
@@ -140,7 +138,7 @@
   <!-- HEADER CARD (FULL WIDTH ATAS) -->
   <div class="header-card">
     <div class="header-titles">
-      <h2 id="uiTitle">NTIC 報告記録</h2>
+      <h2 id="uiTitle">📓 技能実習生・特定技能 報告記録</h2>
       <p id="uiSubTitle">日々の出来事と対応の記録 · Designed by Ari</p>
     </div>
     <div class="header-actions" id="headerActions">
@@ -222,12 +220,12 @@
         <div id="modeSingle">
           <div class="jp-example-card">
             <div class="jp-example-title" id="jpExampleTitle">💡 入力例:</div>
-            <div class="jp-example-body" id="jpExampleBody"><div class="report-example-row"><b>通常</b><span>🟢</span><span>:</span><span>ムハマド　仕事　今週は仕事が忙しく、毎日残業しています</span></div><div class="report-example-row"><b>注意</b><span>🟡</span><span>:</span><span>?　イマム　体調　熱が38度あり、今日は仕事を休みました</span></div><div class="report-example-row"><b>緊急</b><span>🔴</span><span>:</span><span>!　ファレル　事故　自転車で転倒し、けがをして病院へ行きました</span></div></div>
+            <div class="jp-example-body" id="jpExampleBody"><div class="report-example-row"><b>通常</b><span>🟢</span><span>:</span><span>ムハマド 仕事 今週は仕事が忙しく、毎日残業しています</span></div><div class="report-example-row"><b>注意</b><span>🟡</span><span>:</span><span>? イマム 体調 熱が38度あり、今日は仕事を休みました</span></div><div class="report-example-row"><b>緊急</b><span>🔴</span><span>:</span><span>! ファレル 事故 自転車で転倒し、けがをして病院へ行きました</span></div></div>
           </div>
 
           <div class="form-group single-input-anchor">
             <label id="lblSingleInput">名前・カテゴリ・内容を1行で入力:</label>
-            <textarea id="singleInput" rows="4" placeholder="例: ムハマド　仕事　忙しくて毎日残業があります" autocomplete="off"></textarea>
+            <textarea id="singleInput" rows="4" placeholder="例: ムハマド 仕事 忙しくて毎日残業があります" autocomplete="off"></textarea>
 
           <div class="candidates-list" id="candidatesBox">
             <label style="color:#1e40af; margin-bottom:4px;" id="lblCandidates">（クリックまたは矢印キーで選択）</label>
@@ -2045,29 +2043,6 @@ body { background-color:#eff6ff !important; }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
-<script id="dev-nested-scroll-handoff-v3">
-(function(){
- 'use strict'; if(window.__devNestedScrollHandoffV3)return; window.__devNestedScrollHandoffV3=true;
- var pending=new WeakMap(),active=null,canContain=!!(window.CSS&&CSS.supports&&CSS.supports('overscroll-behavior-y','contain'));
- var wheelPending=new WeakMap(),wheelRoute=new WeakMap(),wheelTimers=new WeakMap();
- function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+1}
- function innerAt(node){for(var el=node&&node.nodeType===1?node:node&&node.parentElement;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement)if(scrollable(el))return el;return null}
- function outerOf(inner){for(var el=inner&&inner.parentElement;el;el=el.parentElement){if(el===document.body||el===document.documentElement||el===document.scrollingElement){var root=document.scrollingElement||document.documentElement;return root.scrollHeight>root.clientHeight+1?root:null}if(scrollable(el))return el}return null}
- function contain(el){if(el)el.style.setProperty('overscroll-behavior-y','contain','important')}
- function allow(el){if(el)el.style.setProperty('overscroll-behavior-y','auto','important')}
- function atEdge(el,dir){var max=el.scrollHeight-el.clientHeight;return dir>0?el.scrollTop>=max-1:el.scrollTop<=1}
- function touchStart(e){if(!e.touches||e.touches.length!==1){active=null;return}var inner=innerAt(e.target);if(!inner||!outerOf(inner)){active=null;return}contain(inner);var lock=pending.get(inner)||0,t=e.touches[0];active={inner:inner,lock:lock,edge:0,moved:false,routed:false,axis:'',startX:t.clientX,startY:t.clientY,lastX:t.clientX,lastY:t.clientY,started:e.timeStamp};if(lock)allow(inner)}
- function touchMove(e){if(!active||!e.touches||e.touches.length!==1)return;var g=active,t=e.touches[0],dx=t.clientX-g.startX,dy=t.clientY-g.startY;if(!g.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;g.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'}if(g.axis!=='y')return;var step=t.clientY-g.lastY,dir=step<0?1:-1;g.moved=true;g.lastDir=dir;if(g.lock){if(dir===g.lock){g.routed=true;pending.delete(g.inner);allow(g.inner);e.stopPropagation();g.lastY=t.clientY;return}pending.delete(g.inner);g.lock=0;contain(g.inner)}
- /* Keep the established iPhone touch behavior, including long-press caret dragging. */
- if(e.target.matches&&e.target.matches('textarea,input,[contenteditable="true"]')&&e.timeStamp-g.started>150){e.stopImmediatePropagation();g.lastY=t.clientY;return}
- var delta=g.lastY-t.clientY,max=g.inner.scrollHeight-g.inner.clientHeight,next=g.inner.scrollTop+delta,cross=next<0||next>max;if(atEdge(g.inner,dir)||cross){g.edge=dir;e.stopImmediatePropagation();if(!canContain){e.preventDefault();if(cross)g.inner.scrollTop=Math.max(0,Math.min(max,next))}}g.lastY=t.clientY;g.lastX=t.clientX}
- function touchEnd(){if(!active)return;var g=active;if(!g.routed&&g.moved&&g.lastDir&&(g.edge||atEdge(g.inner,g.lastDir)))pending.set(g.inner,g.edge||g.lastDir);contain(g.inner);active=null}
- function clearWheelRoute(el){var timer=wheelTimers.get(el);if(timer)clearTimeout(timer);wheelTimers.delete(el);wheelRoute.delete(el);contain(el)}
- function allowChain(el){for(var node=el;node;node=node.parentElement){allow(node);if(node===document.body||node===document.documentElement||node===document.scrollingElement)break}}function keepWheelRoute(el,dir){wheelRoute.set(el,dir);allowChain(el)}
- function wheel(e){if(Math.abs(e.deltaY)<1||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;var inner=innerAt(e.target);if(!inner||!outerOf(inner))return;var dir=e.deltaY>0?1:-1,amount=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1),route=wheelRoute.get(inner);if(route===dir){allowChain(inner);return}if(route){clearWheelRoute(inner);wheelPending.delete(inner)}var lock=wheelPending.get(inner)||0;if(lock===dir){wheelPending.delete(inner);keepWheelRoute(inner,dir);return}if(lock)wheelPending.delete(inner);contain(inner);var max=inner.scrollHeight-inner.clientHeight,next=inner.scrollTop+amount;if(atEdge(inner,dir)||next<0||next>max){e.preventDefault();e.stopPropagation();if(next<0||next>max)inner.scrollTop=Math.max(0,Math.min(max,next));wheelPending.set(inner,dir)}}
- document.addEventListener('touchstart',touchStart,{capture:true,passive:true});document.addEventListener('touchmove',touchMove,{capture:true,passive:false});document.addEventListener('touchend',touchEnd,{capture:true,passive:true});document.addEventListener('touchcancel',touchEnd,{capture:true,passive:true});document.addEventListener('wheel',wheel,{capture:true,passive:false});
-})();
-</script>
 
 
 <!-- Development: keep one wheel gesture inside the panel, then hand the next gesture to the page. -->
@@ -2110,21 +2085,21 @@ body { background-color:#eff6ff !important; }
 @media (min-width: 1001px) {
   #reportsSummaryPanel {
     box-sizing: border-box;
-    height: 763px;
+    height: auto !important; max-height: 763px !important; align-self: start !important;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    display: flex !important; flex-direction: column !important;
   }
   #reportsSummaryPanel > :first-child {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    display: flex !important; flex-direction: column !important; flex: 1 1 auto !important;
     min-height: 0;
   }
   #reportsSummaryPanel .table-wrapper {
-    align-self: start;
+    align-self: stretch !important; flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important;
     max-height: 100%;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: auto;
   }
 }
 </style>
@@ -2133,8 +2108,8 @@ body { background-color:#eff6ff !important; }
  'use strict';
  if(window.__devScrollEdgeHandoffV6)return;window.__devScrollEdgeHandoffV6=true;
  var touchPending=new WeakMap(),wheelState=new WeakMap(),active=null,WHEEL_IDLE=40;
- function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+1}
- function inHomePanel(el){return !!(el.closest&&(el.closest('#attentionPanel, #activityPanel, #todoPanel') || (window.matchMedia('(min-width: 1001px)').matches && el.closest('#reportsSummaryPanel'))))}
+ function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+2}
+ function inHomePanel(el){return !!(el.closest&&el.closest('#attentionPanel, #activityPanel, #todoPanel, #reportsSummaryPanel'))}
  function innerAt(node){for(var el=node&&node.nodeType===1?node:node&&node.parentElement;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement)if(scrollable(el)&&inHomePanel(el))return el;return null}
  function outerOf(inner){for(var el=inner&&inner.parentElement;el;el=el.parentElement){if(el===document.body||el===document.documentElement||el===document.scrollingElement){var root=document.scrollingElement||document.documentElement;return root.scrollHeight>root.clientHeight+1?root:null}if(scrollable(el))return el}return null}
  function contain(el){if(el)el.style.setProperty('overscroll-behavior-y','contain','important')}
