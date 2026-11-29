@@ -2758,10 +2758,8 @@ input[type="checkbox"], input[type="file"], select, button:not(:disabled), a[hre
 <div class="gallery-modal-overlay" id="reportsModalOverlay" onclick="handleReportsModalBackdrop(event)">
   <div class="gallery-modal-box" onclick="event.stopPropagation()" style="max-width: 1250px;">
     <div class="gallery-modal-header">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div class="gallery-modal-title" id="lblRecentTitle">📋 最新の報告</div>
-        <small id="countBadge" style="color:#2563eb; font-weight:600;">読み込み中...</small>
-      </div>
+      <div class="gallery-modal-title" id="lblRecentTitle">📋 最新の報告</div>
+      <small id="countBadge" style="color:#2563eb; font-weight:600;">読み込み中...</small>
       <button type="button" class="gallery-modal-close-btn" onclick="closeReportsModal()">✕ 閉じる</button>
     </div>
 
@@ -9139,6 +9137,19 @@ body { background-color:#eff6ff !important; }
 
 
 <!-- Development: keep one wheel gesture inside the panel, then hand the next gesture to the page. -->
+<style id="dev-reports-count-center">
+#reportsModalOverlay .gallery-modal-header #lblRecentTitle { width: auto !important; justify-content: flex-start !important; justify-self: start !important; text-align: left !important; }
+#reportsModalOverlay .gallery-modal-header #countBadge { text-align: center; }
+@media (min-width: 561px) {
+  #reportsModalOverlay .gallery-modal-header { padding-left: 0 !important; }
+  #reportsModalOverlay .gallery-modal-header #countBadge { position: absolute; grid-column: auto !important; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  #reportsModalOverlay .gallery-modal-header { display: grid !important; grid-template-columns: minmax(0, 1fr); padding-left: 0 !important; padding-right: 0 !important; }
+  #reportsModalOverlay .gallery-modal-header #lblRecentTitle { padding-right: 48px; }
+  #reportsModalOverlay .gallery-modal-header #countBadge { grid-column: 1 !important; justify-self: center !important; }
+}
+</style>
 <style id="dev-todo-count-center">
 #todoModalOverlay .gallery-modal-header { position: relative; }
 #todoModalCountBadge { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
