@@ -7596,7 +7596,8 @@ let summaryMenuEntries=[];let managerPendingFollow=null;
 function managerText(ja,en){return currentLang==='ja'?ja:en;}
 function prepareInlineManager(){
  const reports=document.getElementById('reportsModalOverlay'),manager=document.getElementById('packageManagerOverlay');
- if(reports.classList.contains('is-open')){reports.querySelector('.gallery-modal-box').append(manager);reports.classList.add('report-detail-open');}else document.body.append(manager);
+ manager.dataset.returnView = reports.classList.contains('is-open') ? 'reports' : 'home';
+ if (manager.parentElement !== document.body) document.body.append(manager);
  document.getElementById('packageManagerClose').textContent=managerText('← 一覧に戻る','← Back');
 }
 
@@ -7788,7 +7789,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeReportC
  saveReportEditor=async function(){
   var reports=document.getElementById('reportsModalOverlay');
   var editor=document.getElementById('packageManagerOverlay');
-  var openedFromReports=!!(reports&&reports.classList.contains('is-open')&&editor&&reports.contains(editor));
+  var openedFromReports=!!(reports&&reports.classList.contains('is-open')&&editor&&editor.dataset.returnView === 'reports');
   await originalSaveReportEditor.apply(this,arguments);
   if(packageEntry===null){
    if(!openedFromReports&&reports){reports.classList.remove('is-open','report-detail-open');if(typeof syncReportsScrollLock==='function')syncReportsScrollLock();}
@@ -7874,7 +7875,7 @@ body{background-color:#f1f5f9!important}
   var wrappedSave=async function(){
     var reports=document.getElementById("reportsModalOverlay");
     var editor=document.getElementById("packageManagerOverlay");
-    var openedFromReports=!!(reports&&reports.classList.contains("is-open")&&editor&&reports.contains(editor));
+    var openedFromReports=!!(reports&&reports.classList.contains("is-open")&&editor&&editor.dataset.returnView === 'reports');
     var result=await previousSave.apply(this,arguments);
     if(packageEntry===null&&!openedFromReports){
       /* Use the app's own closer to clear photo arrays, image source, zoom and route hooks. */
