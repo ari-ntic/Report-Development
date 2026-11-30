@@ -7,7 +7,7 @@
     <script src="auth.js?v=30"></script>
   <script src="rpc.js?v=5"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <script id="dev-direct-route-cover">
 (function(){
   var initial=new URLSearchParams(location.search).get('view');
@@ -24,7 +24,7 @@
 })();
 </script>
 
-  <title>📓 技能実習生・特定技能 報告記録</title>
+  <title>NTIC 報告記録</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="report-layout.css">
@@ -100,15 +100,9 @@
 
 <style>.card-history-fold{margin-top:8px;min-width:0}.card-history-fold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-size:12px;list-style:none}.card-history-fold>summary::-webkit-details-marker{display:none}.card-history-fold>summary::before{content:'▸'}.card-history-fold[open]>summary::before{content:'▾'}.card-history-body{padding-left:12px;overflow-wrap:anywhere}.activity-report-note{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font-size:12px;color:#334155}</style><style>
 .follow-action-stack{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px;align-items:start;margin:6px 0}.follow-action-stack.single-action{grid-template-columns:minmax(0,1fr)}.follow-action-entry{padding:8px 0;color:#176b65;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}.follow-action-entry+.follow-action-entry{border-top:1px solid #e8eef5}.follow-fold-arrow{width:20px;height:30px;border:0;background:transparent;color:#64748b;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}.follow-fold-arrow::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}.follow-fold-arrow[aria-expanded=true]::before{transform:rotate(45deg)}.follow-fold-arrow:hover{color:#2563eb}.follow-fold-arrow:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.report-action-line{font-size:11px;color:#176b65;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}
-</style><style>#reportsModalOverlay .gallery-modal-box{position:relative}#reportsModalOverlay #packageManagerOverlay{position:absolute;inset:0;height:100%;padding:0;background:white;border-radius:12px;z-index:2}#reportsModalOverlay #packageManagerOverlay .package-dialog{max-width:none;width:100%;height:100%;max-height:100%;box-shadow:none}#reportEditor details{border:1px solid #dce4ef;border-radius:8px;margin:10px 0;padding:10px}#reportEditor summary{cursor:pointer;min-height:36px}#reportEditor textarea,#packageManagedHistory textarea{width:100%;box-sizing:border-box;font:16px system-ui;margin:8px 0}#reportEditor button{min-height:44px} .manager-input-row{display:flex;gap:8px;flex-wrap:wrap}.manager-input-row>*{flex:1;min-width:130px}#packageManagedHistory .fu-history-row{display:flex!important;flex-direction:column;align-items:stretch}.package-row-actions{flex-wrap:wrap}.package-row-actions .package-danger{border-top:1px solid #e2e8f0}@media(max-width:900px){.package-row-actions{flex-direction:column}.package-row-actions button{width:100%}}</style><style>.reports-row-menu{border:0!important;background:transparent!important;color:#64748b!important;font-size:24px!important;box-shadow:none!important;margin-left:auto;min-width:36px}.summary-td-detail>.reports-row-menu{float:right}.reports-row-actions{justify-content:flex-end}#packageManagerOverlay .package-dialog{max-width:680px}#packageManagerBody{font-size:13px}.editor-person{margin-bottom:16px}.editor-person b{font-size:16px}.editor-field{margin:14px 0}.editor-field label{display:block;margin-bottom:4px}.editor-field input,.editor-field textarea{width:100%;box-sizing:border-box;padding:7px 10px}.editor-urgencies{display:flex;gap:6px;flex-wrap:wrap}.editor-action{margin-bottom:12px}.editor-action-line{display:flex;gap:8px;align-items:flex-start}.editor-action-line textarea{flex:1;min-width:0}.editor-trash{width:42px;height:42px;border:1px solid #e1c8c8;background:white;color:#a45151;border-radius:7px;flex-shrink:0}.editor-trash svg{width:18px;height:18px}#editorPhotos{display:flex;gap:10px;flex-wrap:wrap}.editor-photo{width:104px}.editor-thumb{width:104px;height:80px;border:1px solid #dce4ef;border-radius:8px;overflow:hidden;padding:0}.editor-thumb img{width:100%;height:100%;object-fit:cover}.editor-photo-remove{display:block;width:100%;border:0;background:transparent;color:#a45151;font-size:12px}#packageTrashReportButton{margin-right:auto;border:0;background:transparent}#editorSave{width:auto;margin:0;padding:8px 16px}#editorPhotoViewer{z-index:13000}#editorViewerImage{width:100%;max-height:65dvh;object-fit:contain}@media(max-width:500px){.editor-urgencies{gap:4px}#packageTrashReportButton{order:2;flex-basis:100%!important;text-align:left;border-top:1px solid #e2e8f0}#packageManagerOverlay .package-footer{flex-wrap:wrap}.editor-photo,.editor-thumb{width:94px}}</style><style>
-
-#packageManagerOverlay .gallery-modal-header{padding-bottom:12px;margin:0;border-bottom:1px solid var(--border-color,#e2e8f0);align-items:center}
-#packageManagerTitle.gallery-modal-title{font-size:15px;font-weight:700;color:#0f172a;margin:0;line-height:1.5}
-#packageManagerOverlay .gallery-modal-close-btn{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;aspect-ratio:1;flex:0 0 36px}
-#packageManagerBody .editor-person{border-bottom:1px solid var(--border-color,#e2e8f0);padding-bottom:12px;margin-bottom:14px}
-
-@media(max-width:500px){#packageManagerOverlay .gallery-modal-close-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px}}
-</style><style>
+</style><style>#reportsModalOverlay .gallery-modal-box{position:relative}#reportsModalOverlay #packageManagerOverlay{position:absolute;inset:0;height:100%;padding:0;background:white;border-radius:12px;z-index:2}#reportsModalOverlay #packageManagerOverlay .package-dialog{max-width:none;width:100%;height:100%;max-height:100%;box-shadow:none}#reportEditor details{border:1px solid #dce4ef;border-radius:8px;margin:10px 0;padding:10px}#reportEditor summary{cursor:pointer;min-height:36px}#reportEditor textarea,#packageManagedHistory textarea{width:100%;box-sizing:border-box;font:16px system-ui;margin:8px 0}#reportEditor button{min-height:44px} .manager-input-row{display:flex;gap:8px;flex-wrap:wrap}.manager-input-row>*{flex:1;min-width:130px}#packageManagedHistory .fu-history-row{display:flex!important;flex-direction:column;align-items:stretch}.package-row-actions{flex-wrap:wrap}.package-row-actions .package-danger{border-top:1px solid #e2e8f0}@media(max-width:900px){.package-row-actions{flex-direction:column}.package-row-actions button{width:100%}}</style><style>.reports-row-menu{border:0!important;background:transparent!important;color:#64748b!important;font-size:24px!important;box-shadow:none!important;margin-left:auto;min-width:36px}.summary-td-detail>.reports-row-menu{float:right}.reports-row-actions{justify-content:flex-end}#packageManagerOverlay .package-dialog{max-width:680px}#packageManagerBody{font-size:13px}.editor-person{margin-bottom:16px}.editor-person b{font-size:16px}.editor-field{margin:14px 0}.editor-field label{display:block;margin-bottom:4px}.editor-field input,.editor-field textarea{width:100%;box-sizing:border-box;padding:7px 10px}.editor-urgencies{display:flex;gap:6px;flex-wrap:wrap}.editor-action{margin-bottom:12px}.editor-action-line{display:flex;gap:8px;align-items:flex-start}.editor-action-line textarea{flex:1;min-width:0}.editor-trash{width:42px;height:42px;border:1px solid #e1c8c8;background:white;color:#a45151;border-radius:7px;flex-shrink:0}.editor-trash svg{width:18px;height:18px}#editorPhotos{display:flex;gap:10px;flex-wrap:wrap}.editor-photo{width:104px}.editor-thumb{width:104px;height:80px;border:1px solid #dce4ef;border-radius:8px;overflow:hidden;padding:0}.editor-thumb img{width:100%;height:100%;object-fit:cover}.editor-photo-remove{display:block;width:100%;border:0;background:transparent;color:#a45151;font-size:12px}#packageTrashReportButton{margin-right:auto;border:0;background:transparent}#editorSave{width:auto;margin:0;padding:8px 16px}#editorPhotoViewer{z-index:13000}#editorViewerImage{width:100%;max-height:65dvh;object-fit:contain}@media(max-width:500px){.editor-urgencies{gap:4px}#packageTrashReportButton{order:2;flex-basis:100%!important;text-align:left;border-top:1px solid #e2e8f0}#packageManagerOverlay .package-footer{flex-wrap:wrap}.editor-photo,.editor-thumb{width:94px}}</style>
+   
+ <style>
 /* Shared form/editor styles: equal components share typography and dimensions. */
 :root{--field-label-size:11px;--field-label-weight:600;--field-label-color:#334155;--field-input-size:12px;--field-radius:8px;--icon-close-size:36px}
 #unifiedInputCard .form-group>label,#unifiedInputCard #lblPhotoUpload,
@@ -140,7 +134,7 @@
   <!-- HEADER CARD (FULL WIDTH ATAS) -->
   <div class="header-card">
     <div class="header-titles">
-      <h2 id="uiTitle">NTIC 報告記録</h2>
+      <h2 id="uiTitle">📓 技能実習生・特定技能 報告記録</h2>
       <p id="uiSubTitle">日々の出来事と対応の記録 · Designed by Ari</p>
     </div>
     <div class="header-actions" id="headerActions">
@@ -410,8 +404,8 @@
     <div class="gallery-modal-header">
       <div class="gallery-modal-title">☑️ 全タスク一覧 (All To-Do)</div>
       <small id="todoModalCountBadge" style="color:#2563eb; font-weight:600;">読み込み中...</small>
-      <button type="button" class="gallery-modal-close-btn" onclick="closeTodoModal()">✕ 閉じる</button>
-    </div>
+      <button type="button" class="gallery-modal-close-btn" onclick="closeTodoModal()" aria-label="Close">✕</button>
+      </div>
 
     <div style="padding-top: 12px; display: flex; flex-direction: column; gap: 12px;">
       <div class="todo-input-wrapper">
@@ -490,7 +484,7 @@
     <div class="gallery-modal-header">
       <div class="gallery-modal-title" id="lblRecentTitle">📋 最新の報告</div>
       <small id="countBadge" style="color:#2563eb; font-weight:600;">読み込み中...</small>
-      <button type="button" class="gallery-modal-close-btn" onclick="closeReportsModal()">✕ 閉じる</button>
+      <button type="button" class="gallery-modal-close-btn" onclick="closeReportsModal()" aria-label="Close">✕</button>
     </div>
 
     <div id="reportsModalControls"><button type="button" class="revision-small-button" id="reportsSelectMode" onclick="toggleReportsSelection()"></button><button type="button" class="revision-small-button" id="packageOpenTrash" onclick="openPackageTrash()"></button></div>
@@ -611,10 +605,8 @@
           <span class="btn-next-short">次&gt;</span>
         </button>
       </div>
-      <button type="button" class="gallery-modal-close-btn" onclick="closeGalleryModal()" title="閉じる">
-        <span>✕</span>
-        <span class="close-btn-text"> 閉じる</span>
-      </button>
+      <button type="button" class="gallery-modal-close-btn" onclick="closeGalleryModal()" aria-label="Close">✕</button>
+      
     </div>
     <div class="gallery-modal-grid" id="galleryModalGrid"></div>
   </div>
@@ -656,7 +648,7 @@
 .report-author-desktop{display:block;margin-top:1px;font-size:10px;line-height:1.2;color:#64748b;overflow-wrap:anywhere}.report-author-mobile{display:none}.summary-report-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:6px}.report-context-menu{position:fixed;z-index:12050;min-width:160px;padding:6px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px #0f172a30;display:grid;gap:4px}.report-context-menu button{font:inherit;text-align:left;padding:10px 12px;min-height:42px;border:0;border-radius:5px;background:#fff;color:#0f172a;cursor:pointer}.report-context-menu button:hover,.report-context-menu button:focus-visible{background:#eff6ff}.activity-item-author{display:block;margin-top:2px;color:#64748b;font-size:10px;line-height:1.2}.attention-item-date .attention-author{display:block;color:#64748b;font-size:10px;line-height:1.2;margin-top:1px}
 @media(max-width:900px){.report-author-desktop{display:none}.report-author-mobile{display:inline-block;color:#64748b;font-size:10px;line-height:1.2;overflow-wrap:anywhere}.reports-row-actions,.summary-report-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;margin-top:6px}.reports-row-actions .reports-row-menu,.summary-report-actions .reports-row-menu{flex:0 0 auto;margin-left:auto}}
 </style>
-<style>.activity-item-author{display:inline!important;margin:0 0 0 5px!important;font-size:9px!important;line-height:1.2;color:#64748b}.attention-item-date .attention-author{display:inline!important;margin:0 0 0 5px!important;font-size:9px!important;line-height:1.2;color:#64748b}.report-author-desktop,.report-author-mobile{font-size:9px!important;line-height:1.15;margin-top:0!important}.photo-author{display:block!important;margin-top:0!important;font-size:9px!important;line-height:1.1!important};margin-left:4px;font-size:1em;vertical-align:baseline}</style><script id="dev-mobile-report-editor-viewport-active">(function(){var o=document.getElementById('packageManagerOverlay');if(!o)return;var v=window.visualViewport;function sync(){if(!matchMedia('(max-width:600px)').matches||o.hidden){o.style.removeProperty('--report-editor-vh');o.style.removeProperty('--report-editor-top');return;}o.style.setProperty('--report-editor-vh',Math.max(0,v?v.height:innerHeight)+'px');o.style.setProperty('--report-editor-top',Math.max(0,v?v.offsetTop:0)+'px');}if(v){v.addEventListener('resize',sync);v.addEventListener('scroll',sync);}addEventListener('resize',sync);new MutationObserver(sync).observe(o,{attributes:true,attributeFilter:['hidden']});o.addEventListener('focusin',function(e){var t=e.target;if(matchMedia('(max-width:600px)').matches&&t.matches('input,textarea,select'))setTimeout(function(){t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});},120);});sync();})();</script></body></html>
+<style>.activity-item-author{display:inline!important;margin:0 0 0 5px!important;font-size:9px!important;line-height:1.2;color:#64748b}.attention-item-date .attention-author{display:inline!important;margin:0 0 0 5px!important;font-size:9px!important;line-height:1.2;color:#64748b}.report-author-desktop,.report-author-mobile{font-size:9px!important;line-height:1.15;margin-top:0!important}.photo-author{display:block!important;margin-top:0!important;font-size:9px!important;line-height:1.1!important};margin-left:4px;font-size:1em;vertical-align:baseline}</style><script id="dev-mobile-report-editor-viewport-active">(function(){var o=document.getElementById('packageManagerOverlay');if(!o)return;var v=window.visualViewport;function sync(){if(!matchMedia('(max-width:600px)').matches||o.hidden){o.style.removeProperty('--report-editor-vh');o.style.removeProperty('--report-editor-top');return;}o.style.setProperty('--report-editor-vh',Math.max(0,v?v.height:innerHeight)+'px');o.style.setProperty('--report-editor-top',Math.max(0,v?v.offsetTop:0)+'px');}if(v){v.addEventListener('resize',sync);v.addEventListener('scroll',sync);}addEventListener('resize',sync);new MutationObserver(sync).observe(o,{attributes:true,attributeFilter:['hidden']});o.addEventListener('focusin',function(e){var t=e.target;if(matchMedia('(max-width:600px)').matches&&t.matches('input,textarea,select'))setTimeout(function(){t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});},120);});sync();})();</script>
 
 
 
@@ -860,12 +852,8 @@ body{background-color:#f1f5f9!important}
 #reportsModalOverlay #lblRecentTitle { text-align:center !important; white-space:normal !important; }
 #reportsModalOverlay #countBadge { text-align:center !important; white-space:normal !important; }
 #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn { position:absolute !important; right:0 !important; top:50% !important; transform:translateY(-50%) !important; }
-@media (max-width:600px) {
-  #reportsModalOverlay .gallery-modal-header { flex-direction:column !important; gap:3px !important; padding:0 48px 8px !important; }
-  #reportsModalOverlay .gallery-modal-header > div:first-child { flex-direction:column !important; gap:2px !important; }
-  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn { top:0 !important; transform:none !important; }
-}
 </style>
+  
 <script id="revision-reports-count-separator">
 (function(){
   if(typeof i18n!=="undefined"){
@@ -987,27 +975,6 @@ body{background-color:#f1f5f9!important}
 })();
 </script>
 
-<style id="dev-mobile-editor-header-spacing">
-@media (max-width:600px) {
-  #packageManagerOverlay .package-dialog { padding-top:max(6px,env(safe-area-inset-top)) !important; }
-  #packageManagerOverlay .package-dialog-head { padding:0 0 6px !important; margin:0 0 6px !important; min-height:0 !important; }
-}
-</style>
-
-<style id="dev-mobile-editor-compact-layout-v2">
-@media (max-width:600px) {
-  #packageManagerOverlay .package-dialog { padding-top:max(4px,env(safe-area-inset-top)) !important; }
-  #packageManagerOverlay .package-dialog-head { min-height:0 !important; height:auto !important; padding:0 0 2px !important; margin:0 0 2px !important; }
-  #packageManagerOverlay #packageManagerTitle { margin:0 !important; line-height:1.2 !important; }
-  #packageManagerOverlay #packageManagerClose { width:40px !important; min-width:40px !important; height:40px !important; min-height:40px !important; padding:0 !important; }
-  #packageManagerOverlay .editor-urgencies { display:flex !important; flex-wrap:nowrap !important; gap:4px !important; width:100% !important; min-width:0 !important; }
-  #packageManagerOverlay .editor-urgencies .form-pill { display:flex !important; flex:1 1 0 !important; min-width:0 !important; justify-content:center !important; white-space:nowrap !important; padding:6px 3px !important; font-size:10px !important; line-height:1.15 !important; }
-  #packageManagerOverlay.keyboard-open .package-dialog { padding-bottom:0 !important; }
-  #packageManagerOverlay.keyboard-open .package-footer { margin-bottom:0 !important; padding-bottom:0 !important; }
-}
-</style>
-
-
 <style id="dev-mobile-editor-compact-layout-v3">
 @media (max-width:600px) {
   #packageManagerOverlay .package-dialog { box-sizing:border-box !important; padding:1px 16px 0 !important; gap:0 !important; }
@@ -1074,22 +1041,6 @@ body{background-color:#f1f5f9!important}
   },true);
 })();
 </script>
-
-<style id="dev-mobile-editor-close-fit-v4">@media(max-width:600px){#packageManagerOverlay .package-dialog-head .gallery-modal-close-btn{flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:20px!important;min-height:20px!important;padding:0!important;font-size:24px!important;line-height:1!important}#packageManagerOverlay .package-dialog-head.gallery-modal-header{padding-bottom:1px!important}#packageManagerOverlay .package-dialog{padding-top:1px!important;padding-bottom:0!important;gap:0!important}}</style>
-
-<style id="dev-mobile-editor-header-footer-v5">
-@media (max-width:600px) {
-  #packageManagerOverlay #packageManagerTitle { font-size:16px !important; font-weight:700 !important; line-height:1.2 !important; }
-  #packageManagerOverlay .package-dialog-head.gallery-modal-header { min-height:0 !important; height:auto !important; align-items:center !important; }
-  #packageManagerOverlay .package-dialog-head .gallery-modal-close-btn { display:inline-flex !important; align-items:center !important; justify-content:center !important; flex:0 0 28px !important; width:28px !important; min-width:28px !important; height:28px !important; min-height:28px !important; padding:0 !important; font-size:24px !important; line-height:1 !important; overflow:visible !important; }
-  #packageManagerOverlay .package-footer { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; align-items:stretch !important; gap:6px !important; margin:6px 0 0 !important; padding:6px 0 4px !important; box-sizing:border-box !important; }
-  #packageManagerOverlay .package-footer > button { box-sizing:border-box !important; width:100% !important; min-width:0 !important; min-height:40px !important; height:auto !important; margin:0 !important; }
-  #packageManagerOverlay #packageTrashReportButton { grid-column:1 / -1 !important; order:2 !important; flex:none !important; flex-basis:auto !important; width:100% !important; min-height:40px !important; height:auto !important; padding:8px 12px !important; white-space:normal !important; overflow:visible !important; line-height:1.3 !important; text-align:left !important; }
-  #packageManagerOverlay.keyboard-open .package-footer { margin-top:6px !important; padding-top:6px !important; padding-bottom:0 !important; }
-  #packageManagerOverlay.keyboard-open .package-footer > button { min-height:40px !important; height:40px !important; }
-  #packageManagerOverlay.keyboard-open #packageTrashReportButton { display:none !important; }
-}
-</style>
 
 <style id="dev-mobile-editor-header-footer-v6">
 @media(max-width:600px){
@@ -1192,7 +1143,7 @@ html:has(#reportLogin:not([hidden]))::-webkit-scrollbar,body:has(#reportLogin:no
 html:has(#reportLogin:not([hidden])),body:has(#reportLogin:not([hidden])){overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important}
 #reportLogin{touch-action:pan-y!important;overscroll-behavior-y:auto!important}
 </style>
-</body>
+
 
 
 <style id="dev-editor-textarea-scroll-handoff">
@@ -1340,21 +1291,7 @@ html:has(#reportLogin:not([hidden])),body:has(#reportLogin:not([hidden])){overfl
     border-radius:0 !important;
   }
 }
-/* Match the compact close control used by the report editor. */
-@media (max-width:600px) {
-  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn {
-    display:inline-flex !important; flex:0 0 30px !important;
-    width:30px !important; min-width:30px !important; max-width:30px !important;
-    height:30px !important; min-height:30px !important; max-height:30px !important;
-    padding:0 !important; border:1px solid var(--border-color) !important;
-    border-radius:6px !important; background:transparent !important;
-    color:#475569 !important; font-size:0 !important; line-height:1 !important;
-    align-items:center !important; justify-content:center !important;
-  }
-  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before {
-    content:"×"; font-size:24px; line-height:1;
-  }
-}
+
 </style>
 <script id="dev-all-reports-hide-duplicate-author">
 (function(){
@@ -1783,16 +1720,229 @@ body { background-color:#eff6ff !important; }
 </style>
 
 <style id="dev-editor-close-equal-edge-spacing-v1">
-/* Center the close button in the strip between dialog top and header rule; match its right gap to the top gap. */
+/* Desktop: tombol close Editor Laporan */
 @media (min-width:601px) {
   #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn { top:-1px !important; right:-1px !important; transform:none !important; }
 }
+
 @media (max-width:600px) {
-  #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn { top:1.5px !important; right:-13.5px !important; transform:none !important; }
+  /* 1. KERANGKA LAYAR PENUH HP (Galeri, To-Do List, & Semua Laporan) */
+  #galleryModalOverlay.gallery-modal-overlay,
+  #todoModalOverlay.gallery-modal-overlay,
+  #reportsModalOverlay.gallery-modal-overlay {
+    position:fixed !important;
+    inset:0 !important;
+    width:100vw !important;
+    height:var(--reports-vh,100dvh) !important;
+    max-height:var(--reports-vh,100dvh) !important;
+    padding:0 !important;
+    margin:0 !important;
+    align-items:stretch !important;
+    justify-content:stretch !important;
+    overflow:hidden !important;
+    overscroll-behavior:contain !important;
+  }
+  #galleryModalOverlay > .gallery-modal-box,
+  #todoModalOverlay > .gallery-modal-box,
+  #reportsModalOverlay > .gallery-modal-box {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100vw !important;
+    max-width:none !important;
+    height:100% !important;
+    max-height:100% !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:1px 16px 6px !important;
+    gap:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    box-sizing:border-box !important;
+    overflow:hidden !important;
+  }
+
+  /* 2. HEADER TINGGI 49PX (Galeri, To-Do List, & Semua Laporan) */
+  #galleryModalOverlay .gallery-modal-header,
+  #todoModalOverlay .gallery-modal-header,
+  #reportsModalOverlay .gallery-modal-header {
+    position:relative !important;
+    display:flex !important;
+    flex:0 0 49px !important;
+    width:100% !important;
+    height:49px !important;
+    min-height:49px !important;
+    max-height:49px !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    padding:8px 0 !important;
+    border-top:0 !important;
+    border-left:0 !important;
+    border-right:0 !important;
+    border-bottom:1px solid var(--border-color,#e2e8f0) !important;
+    overflow:visible !important;
+  }
+
+  /* 3. JUDUL RATA KIRI (Galeri, To-Do List, & Semua Laporan) */
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-title,
+  #todoModalOverlay .gallery-modal-header > .gallery-modal-title,
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-title {
+    position:static !important;
+    display:block !important;
+    flex:0 1 auto !important;
+    max-width:34% !important;
+    margin:0 !important;
+    padding:0 !important;
+    text-align:left !important;
+    font-family:inherit !important;
+    font-size:16px !important;
+    font-weight:700 !important;
+    color:#1e40af !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+    transform:none !important;
+  }
+
+  /* 4. JUDUL YANG DI TENGAH (Hanya Editor Laporan) — Benar-benar 50% Jendela (50vw) */
+  #packageManagerOverlay .package-dialog-head.gallery-modal-header {
+    padding:8px 0 !important;
+    justify-content:center !important;
+  }
+  #packageManagerOverlay #packageManagerTitle {
+    position:fixed !important;
+    left:50vw !important;
+    top:25px !important;
+    transform:translate(-50%,-50%) !important;
+    max-width:calc(100vw - 96px) !important;
+    margin:0 !important;
+    padding:0 !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+  }
+
+  /* 5. HALAMAN (GALERI), JUMLAH TUGAS (TO-DO), & JUMLAH LAPORAN (SEMUA LAPORAN) — Benar-benar 50% Jendela (50vw) */
+  #galleryModalOverlay .gallery-modal-header > #galleryPagination,
+  #todoModalOverlay .gallery-modal-header > #todoModalCountBadge,
+  #reportsModalOverlay .gallery-modal-header > #countBadge {
+    position:fixed !important;
+    left:50vw !important;
+    top:25px !important;
+    transform:translate(-50%,-50%) !important;
+    margin:0 !important;
+    padding:0 !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+    line-height:1 !important;
+    z-index:2 !important;
+  }
+  #todoModalOverlay .gallery-modal-header > #todoModalCountBadge,
+  #reportsModalOverlay .gallery-modal-header > #countBadge {
+    display:inline-block !important;
+    font-size:10px !important;
+    font-weight:600 !important;
+    color:#2563eb !important;
+    max-width:44vw !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  
+  /* 6. TOMBOL EXIT SERAGAM DI SEMUA MODAL — Tanda X Geometris Presisi di Tengah Kotak */
+  #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn,
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn,
+  #todoModalOverlay .gallery-modal-header > .gallery-modal-close-btn,
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn {
+    position:absolute !important;
+    top:50% !important;
+    right:-8px !important;
+    left:auto !important;
+    transform:translateY(-50%) !important;
+    display:block !important;
+    box-sizing:border-box !important;
+    width:35px !important;
+    min-width:35px !important;
+    max-width:35px !important;
+    height:35px !important;
+    min-height:35px !important;
+    max-height:35px !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:1px solid #efd1d1 !important;
+    border-radius:8px !important;
+    background:#fff6f6 !important;
+    color:transparent !important;
+    font-size:0 !important;
+    line-height:0 !important;
+    overflow:hidden !important;
+    z-index:3 !important;
+  }
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn {
+    right:0 !important;
+  }
+  #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn > *,
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn > *,
+  #todoModalOverlay .gallery-modal-header > .gallery-modal-close-btn > *,
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn > * {
+    display:none !important;
+  }
+  /* Garis silang pertama (\) dan kedua (/) tepat di titik tengah 50% x 50% */
+  #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn::before,
+  #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn::after,
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before,
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn::after,
+  #todoModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before,
+  #todoModalOverlay .gallery-modal-header > .gallery-modal-close-btn::after,
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before,
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn::after {
+    content:"" !important;
+    position:absolute !important;
+    top:50% !important;
+    left:50% !important;
+    width:16px !important;
+    height:1.8px !important;
+    background:#a34d4d !important;
+    border-radius:2px !important;
+    display:block !important;
+  }
+  #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn::before,
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before,
+  #todoModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before,
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn::before {
+    transform:translate(-50%,-50%) rotate(45deg) !important;
+  }
+  #packageManagerOverlay .package-dialog-head.gallery-modal-header > .gallery-modal-close-btn::after,
+  #galleryModalOverlay .gallery-modal-header > .gallery-modal-close-btn::after,
+  #todoModalOverlay .gallery-modal-header > .gallery-modal-close-btn::after,
+  #reportsModalOverlay .gallery-modal-header > .gallery-modal-close-btn::after {
+    transform:translate(-50%,-50%) rotate(-45deg) !important;
+  }
+
+  /* 7. AREA KONTEN DI BAWAH GARIS HEADER */
+  #galleryModalOverlay #galleryModalGrid,
+  #reportsModalOverlay #reportsModalControls {
+    margin-top:8px !important;
+  }
+  #galleryModalOverlay #galleryModalGrid {
+    flex:1 1 auto !important;
+    min-height:0 !important;
+  }
+  #todoModalOverlay .gallery-modal-box > div:nth-child(2) {
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    padding-top:8px !important;
+    overflow-y:auto !important;
+  }
+  #todoModalOverlay #todoModalListItems {
+    max-height:none !important;
+    flex:1 1 auto !important;
+  }
 }
 </style>
 
-
+  
   <style id="dev-near-white-blue-panels-v3">
     #attentionPanel .attention-item, #activityPanel .activity-item,
 #reportsSummaryPanel .table-wrapper { background-color:#f8fbff !important; border-color:#e8f1fc !important; }
@@ -2080,21 +2230,12 @@ body { background-color:#eff6ff !important; }
   #reportsModalOverlay .gallery-modal-header { padding-left: 0 !important; }
   #reportsModalOverlay .gallery-modal-header #countBadge { position: absolute; grid-column: auto !important; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 }
-@media (max-width: 560px) {
-  #reportsModalOverlay .gallery-modal-header { display: grid !important; grid-template-columns: minmax(0, 1fr); padding-left: 0 !important; padding-right: 0 !important; }
-  #reportsModalOverlay .gallery-modal-header #lblRecentTitle { padding-right: 48px; }
-  #reportsModalOverlay .gallery-modal-header #countBadge { grid-column: 1 !important; justify-self: center !important; }
-}
 </style>
 <style id="dev-todo-count-center">
 #todoModalOverlay .gallery-modal-header { position: relative; }
 #todoModalCountBadge { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
-@media (max-width: 560px) {
-  #todoModalOverlay .gallery-modal-header { display: grid; padding-right: 0 !important; row-gap: 4px; }
-  #todoModalOverlay .gallery-modal-title { padding-right: 48px; }
-  #todoModalCountBadge { position: static; transform: none; justify-self: center; white-space: normal; }
-}
 </style>
+  
 <style id="dev-desktop-summary-height">
 #reportsSummaryPanel #summaryTableBody .summary-loading-row {
   display: grid !important;
@@ -2110,21 +2251,21 @@ body { background-color:#eff6ff !important; }
 @media (min-width: 1001px) {
   #reportsSummaryPanel {
     box-sizing: border-box;
-    height: auto !important; max-height: 763px !important; align-self: start !important; display: block !important; overflow: hidden !important;
+    height: auto !important; max-height: 763px !important; align-self: start !important;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    display: flex !important; flex-direction: column !important;
   }
   #reportsSummaryPanel > :first-child {
     display: grid;
-    display: block !important;
+    display: flex !important; flex-direction: column !important; flex: 1 1 auto !important;
     min-height: 0;
   }
   #reportsSummaryPanel .table-wrapper {
-    align-self: start;
-    max-height: 630px !important; height: auto !important; overscroll-behavior-y: auto !important;
+    align-self: stretch !important; flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important;
+    max-height: 100%;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: auto !important;
   }
 }
 </style>
@@ -2134,7 +2275,7 @@ body { background-color:#eff6ff !important; }
  if(window.__devScrollEdgeHandoffV6)return;window.__devScrollEdgeHandoffV6=true;
  var touchPending=new WeakMap(),wheelState=new WeakMap(),active=null,WHEEL_IDLE=40;
  function scrollable(el){if(!el||el===document.body||el===document.documentElement)return false;var y=getComputedStyle(el).overflowY;return (y==='auto'||y==='scroll'||y==='overlay')&&el.scrollHeight>el.clientHeight+1}
- function inHomePanel(el){return !!(el.closest&&(el.closest('#attentionPanel, #activityPanel, #todoPanel') || (window.matchMedia('(min-width: 1001px)').matches && el.closest('#reportsSummaryPanel'))))}
+ function inHomePanel(el){return !!(el.closest&&(el.closest('#attentionPanel, #activityPanel, #todoPanel')||(window.matchMedia('(min-width: 1001px)').matches&&el.closest('#reportsSummaryPanel'))))}
  function innerAt(node){for(var el=node&&node.nodeType===1?node:node&&node.parentElement;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement)if(scrollable(el)&&inHomePanel(el))return el;return null}
  function outerOf(inner){for(var el=inner&&inner.parentElement;el;el=el.parentElement){if(el===document.body||el===document.documentElement||el===document.scrollingElement){var root=document.scrollingElement||document.documentElement;return root.scrollHeight>root.clientHeight+1?root:null}if(scrollable(el))return el}return null}
  function contain(el){if(el)el.style.setProperty('overscroll-behavior-y','contain','important')}
@@ -2167,3 +2308,324 @@ body { background-color:#eff6ff !important; }
  window.addEventListener('wheel',wheel,{capture:true,passive:false});window.addEventListener('touchstart',touchStart,{capture:true,passive:true});window.addEventListener('touchmove',touchMove,{capture:true,passive:false});window.addEventListener('touchend',touchEnd,{capture:true,passive:true});window.addEventListener('touchcancel',touchEnd,{capture:true,passive:true});
 })();
 </script>
+
+
+<script id="app-pinch-text-zoom-v3">
+(function () {
+  'use strict';
+  if (window.__appPinchTextZoomV3) return;
+  window.__appPinchTextZoomV3 = true;
+
+  var MIN_SCALE = 0.80;
+  var MAX_SCALE = 1.80;
+  var scale = 1;
+  var pinch = null;
+  var fontRecords = new WeakMap();
+  var pendingAnchor = null;
+  var restoreFrame = 0;
+
+  var SCALEABLE_TAGS = new Set([
+    'A','ABBR','B','BUTTON','CAPTION','DD','DT','EM',
+    'H1','H2','H3','H4','H5','H6','I','LABEL','LI',
+    'OPTION','P','SMALL','SPAN','STRONG','SUMMARY',
+    'TD','TH','INPUT','TEXTAREA','SELECT'
+  ]);
+  var SKIP_TAGS = new Set([
+    'SCRIPT','STYLE','NOSCRIPT','SVG','PATH','IMG',
+    'VIDEO','AUDIO','CANVAS'
+  ]);
+
+  function inPhotoViewer(target) {
+    return !!(target && target.closest && target.closest(
+      '#photoViewerOverlay, #photoImgBox, .photo-viewer-frame'
+    ));
+  }
+
+  function hasOwnText(el) {
+    for (var node = el.firstChild; node; node = node.nextSibling) {
+      if (node.nodeType === 3 && node.nodeValue && node.nodeValue.trim()) return true;
+    }
+    return false;
+  }
+
+  function shouldScale(el) {
+    if (!el || el.nodeType !== 1 || SKIP_TAGS.has(el.tagName)) return false;
+    return SCALEABLE_TAGS.has(el.tagName) || hasOwnText(el);
+  }
+
+  function rememberFont(el) {
+    if (!shouldScale(el) || fontRecords.has(el)) return;
+
+    var computed = window.getComputedStyle(el);
+    var currentFont = parseFloat(computed.fontSize);
+    if (!currentFont || !isFinite(currentFont)) return;
+
+    var currentLine = computed.lineHeight;
+    var linePx = (currentLine && currentLine !== 'normal') ? parseFloat(currentLine) : 0;
+
+    // New elements may inherit a parent font that is already scaled.
+    var parent = el.parentElement;
+    if (scale !== 1 && parent && fontRecords.has(parent)) {
+      var parentCurrent = parseFloat(window.getComputedStyle(parent).fontSize);
+      if (parentCurrent && Math.abs(currentFont - parentCurrent) < 0.75) {
+        currentFont = currentFont / scale;
+        if (linePx) linePx = linePx / scale;
+      }
+    }
+
+    fontRecords.set(el, {
+      fontSize: currentFont,
+      lineHeight: linePx > 0 && isFinite(linePx) ? linePx : 0,
+      inlineFontSize: el.style.getPropertyValue('font-size'),
+      inlineFontPriority: el.style.getPropertyPriority('font-size'),
+      inlineLineHeight: el.style.getPropertyValue('line-height'),
+      inlineLinePriority: el.style.getPropertyPriority('line-height')
+    });
+  }
+
+  function applyFont(el) {
+    var record = fontRecords.get(el);
+    if (!record) return;
+
+    if (Math.abs(scale - 1) < 0.001) {
+      if (record.inlineFontSize) {
+        el.style.setProperty('font-size', record.inlineFontSize, record.inlineFontPriority);
+      } else {
+        el.style.removeProperty('font-size');
+      }
+      if (record.inlineLineHeight) {
+        el.style.setProperty('line-height', record.inlineLineHeight, record.inlineLinePriority);
+      } else {
+        el.style.removeProperty('line-height');
+      }
+      return;
+    }
+
+    el.style.setProperty('font-size', (record.fontSize * scale).toFixed(2) + 'px', 'important');
+    if (record.lineHeight) {
+      el.style.setProperty('line-height', (record.lineHeight * scale).toFixed(2) + 'px', 'important');
+    } else if (record.inlineLineHeight) {
+      el.style.setProperty('line-height', record.inlineLineHeight, record.inlineLinePriority);
+    } else {
+      el.style.removeProperty('line-height');
+    }
+  }
+
+  function visit(root) {
+    if (!root) return;
+    if (root.nodeType === 1) {
+      rememberFont(root);
+      applyFont(root);
+    }
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+    var el;
+    while ((el = walker.nextNode())) {
+      rememberFont(el);
+      applyFont(el);
+    }
+  }
+
+  function getScrollParent(el) {
+    var node = el;
+    while (node && node !== document.body && node !== document.documentElement) {
+      var style = window.getComputedStyle(node);
+      var oy = style.overflowY;
+      if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&
+          node.scrollHeight > node.clientHeight + 1) {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return null; // The document itself is the scroll container.
+  }
+
+  // Preserve the exact content point beneath the pinch midpoint after text reflows.
+  function captureAnchor(x, y) {
+    var el = document.elementFromPoint(x, y);
+    if (!el || inPhotoViewer(el)) return null;
+    var parent = getScrollParent(el);
+    return {
+      element: el,
+      parent: parent,
+      x: x,
+      y: y,
+      beforeTop: el.getBoundingClientRect().top,
+      beforeLeft: el.getBoundingClientRect().left,
+      scrollTop: parent ? parent.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0),
+      scrollLeft: parent ? parent.scrollLeft : (window.scrollX || document.documentElement.scrollLeft || 0)
+    };
+  }
+
+  function restoreAnchor(anchor) {
+    if (!anchor || !anchor.element || !anchor.element.isConnected) return;
+    var rect = anchor.element.getBoundingClientRect();
+    var dy = rect.top - anchor.beforeTop;
+    var dx = rect.left - anchor.beforeLeft;
+    if (Math.abs(dy) < 0.5 && Math.abs(dx) < 0.5) return;
+
+    if (anchor.parent && anchor.parent.isConnected) {
+      anchor.parent.scrollTop = anchor.scrollTop + dy;
+      anchor.parent.scrollLeft = anchor.scrollLeft + dx;
+    } else {
+      window.scrollTo(anchor.scrollLeft + dx, anchor.scrollTop + dy);
+    }
+  }
+
+  function scheduleAnchorRestore(anchor) {
+    if (!anchor) return;
+    pendingAnchor = anchor;
+    if (restoreFrame) return;
+    restoreFrame = requestAnimationFrame(function () {
+      restoreFrame = 0;
+      var current = pendingAnchor;
+      pendingAnchor = null;
+      restoreAnchor(current);
+    });
+  }
+
+  function applyScale(anchor) {
+    document.documentElement.style.setProperty('--app-pinch-text-scale', String(scale));
+    visit(document.body);
+    document.dispatchEvent(new CustomEvent('apptextzoomchange', {
+      detail: { scale: scale }
+    }));
+    scheduleAnchorRestore(anchor);
+  }
+
+  function touchDistance(t1, t2) {
+    var dx = t1.clientX - t2.clientX;
+    var dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function touchMidpoint(t1, t2) {
+    return {
+      x: (t1.clientX + t2.clientX) / 2,
+      y: (t1.clientY + t2.clientY) / 2
+    };
+  }
+
+  function onTouchStart(event) {
+    if (!event.touches || event.touches.length !== 2) {
+      if (!event.touches || event.touches.length < 2) pinch = null;
+      return;
+    }
+    if (inPhotoViewer(event.target)) {
+      pinch = null;
+      return;
+    }
+
+    var initialDistance = touchDistance(event.touches[0], event.touches[1]);
+    if (initialDistance < 24) return;
+    var mid = touchMidpoint(event.touches[0], event.touches[1]);
+
+    pinch = {
+      startDistance: initialDistance,
+      startScale: scale,
+      midpointX: mid.x,
+      midpointY: mid.y
+    };
+  }
+
+  function onTouchMove(event) {
+    if (!pinch || !event.touches || event.touches.length !== 2) return;
+    if (inPhotoViewer(event.target)) return;
+
+    if (event.cancelable) event.preventDefault();
+    event.stopImmediatePropagation();
+
+    var mid = touchMidpoint(event.touches[0], event.touches[1]);
+    var anchor = captureAnchor(mid.x, mid.y);
+    var currentDistance = touchDistance(event.touches[0], event.touches[1]);
+    var nextScale = pinch.startScale * (currentDistance / pinch.startDistance);
+    nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextScale));
+
+    if (Math.abs(nextScale - scale) >= 0.008) {
+      scale = nextScale;
+      applyScale(anchor);
+    }
+  }
+
+  function onTouchEnd(event) {
+    if (!event.touches || event.touches.length < 2) pinch = null;
+  }
+
+  function preventSafariGesture(event) {
+    if (inPhotoViewer(event.target)) return;
+    if (event.cancelable) event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
+  function initialize() {
+    if (!document.body) return;
+    document.documentElement.classList.add('app-pinch-text-active');
+    visit(document.body);
+
+    var observer = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        record.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) visit(node);
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+    document.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
+    document.addEventListener('touchend', onTouchEnd, { capture: true, passive: true });
+    document.addEventListener('touchcancel', onTouchEnd, { capture: true, passive: true });
+
+    document.addEventListener('gesturestart', preventSafariGesture, { capture: true, passive: false });
+    document.addEventListener('gesturechange', preventSafariGesture, { capture: true, passive: false });
+    document.addEventListener('gestureend', preventSafariGesture, { capture: true, passive: false });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, { once: true });
+  } else {
+    initialize();
+  }
+})();
+</script>
+
+
+<script id="dev-sync-gallery-todo-viewport">
+(function () {
+  var ids = ['galleryModalOverlay', 'todoModalOverlay'];
+  var vv = window.visualViewport;
+  function sync() {
+    var mobile = window.matchMedia('(max-width: 600px)').matches;
+    var h = Math.max(0, vv ? vv.height : window.innerHeight);
+    var t = Math.max(0, vv ? vv.offsetTop : 0);
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!mobile) {
+        ['position', 'top', 'right', 'bottom', 'left', 'width', 'height'].forEach(function (p) { el.style.removeProperty(p); });
+        var box = el.querySelector('.gallery-modal-box');
+        if (box) { box.style.removeProperty('height'); box.style.removeProperty('max-height'); }
+        return;
+      }
+      el.style.setProperty('position', 'fixed', 'important');
+      el.style.setProperty('top', t + 'px', 'important');
+      el.style.setProperty('left', '0', 'important');
+      el.style.setProperty('width', '100vw', 'important');
+      el.style.setProperty('height', h + 'px', 'important');
+      var box = el.querySelector('.gallery-modal-box');
+      if (box) {
+        box.style.setProperty('height', h + 'px', 'important');
+        box.style.setProperty('max-height', h + 'px', 'important');
+      }
+    });
+  }
+  if (vv) { vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync); }
+  window.addEventListener('resize', sync);
+  ids.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
