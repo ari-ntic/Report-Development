@@ -7,14 +7,14 @@
   <script>
     (function () {
       var parts = decodeURIComponent(location.pathname).split('/').filter(Boolean);
-      var repoIndex = parts.indexOf('Report-Development');
+      var repoIndex = parts.indexOf('Report');
       var tail = repoIndex >= 0 ? parts.slice(repoIndex + 1) : parts;
       var has = function (names) { return tail.some(function (part) { return names.indexOf(part.toLowerCase()) >= 0; }); };
       var view = '';
       if (has(['report', 'reports', 'all-reports', '報告', '全報告'])) view = 'reports';
       else if (has(['photo', 'photos', 'gallery', '写真', '全写真'])) view = 'photos';
       else if (has(['todo', 'task', 'tasks', '全タスク'])) view = 'todo';
-      location.replace('/Report-Development/' + (view ? '?view=' + encodeURIComponent(view) : ''));
+      location.replace('/Report/' + (view ? '?view=' + encodeURIComponent(view) : ''));
     })();
   </script>
 </head>
