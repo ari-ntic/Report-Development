@@ -127,7 +127,7 @@
     thumb.className = 'editor-thumb';
 
     const image = document.createElement('img');
-    image.src = photo.url;
+    loadPrivatePhotoThumbnail(image, photo.url, 50, () => !!reportEditorState && reportEditorState.photos.includes(photo));
     image.alt = editorLabel('報告の写真', 'Report photo');
     thumb.append(image);
     thumb.onclick = () => openEditorPhoto(photo);
