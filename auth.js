@@ -101,22 +101,7 @@
         const requests=data.requests.filter(x=>x.status==='pending');title('Menunggu persetujuan ('+requests.length+')');
         if(!requests.length)row('Tidak ada permintaan baru.');
         for(const request of requests){const box=row((request.name?request.name+' — ':'')+request.email);action(box,'Izinkan','decideReportAccess',[request.email,request.id,'approve'],'Izinkan '+request.email+' membaca dan menggunakan laporan sebagai member?');action(box,'Tolak','decideReportAccess',[request.email,request.id,'reject']);}
-        title('Permintaan reset kata sandi ('+resetRequests.length+')');
-        if(!resetRequests.length)row('Tidak ada permintaan reset.');
-        for(const reset of resetRequests){
-          const box=row('Permintaan: '+reset.username+' · '+new Date(reset.requestedAt).toLocaleString());
-          const issue=document.createElement('button');issue.type='button';issue.textContent='Buat kode 4 digit';issue.style.cssText='min-height:44px;padding:8px 16px';
-          issue.onclick=async()=>{
-            if(!confirm('Pastikan identitas pengguna sudah diverifikasi sebelum membuat kode reset. Masa berlaku 3 jam dimulai saat kode dibuat, bukan saat permintaan diterima. Lanjutkan?'))return;
-            issue.disabled=true;
-            try{
-              const issued=await accessTransport('issueReportPasswordReset',[reset.username],await window.ReportAuth.token());
-              await refresh();
-              status.textContent='Kode reset untuk '+issued.username+': '+issued.code+' — bagikan kepada pengguna melalui cara yang aman. Dibuat: '+new Date(issued.issuedAt).toLocaleString()+'; berlaku sampai: '+new Date(issued.expiresAt).toLocaleString()+'.';
-            }catch(error){status.textContent=error.message;issue.disabled=false;}
-          };
-          box.append(issue);
-        }
+        const resetsByUser=new Map(resetRequests.map(reset=>[reset.username,reset]));
         title('Sudah diizinkan');for(const user of data.users){
           const box=row(user.email+' · '+user.role),fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:minmax(150px,1fr) 90px auto;gap:8px;align-items:center;margin:8px 0';
           const name=document.createElement('input');name.type='text';name.maxLength=60;name.value=user.displayName||'';name.placeholder='Nama tampilan';name.setAttribute('aria-label','Nama tampilan');
@@ -125,6 +110,20 @@
           const save=document.createElement('button');save.type='button';save.textContent='Simpan nama';save.style.cssText='min-height:42px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer';
           save.onclick=async()=>{save.disabled=true;try{await accessTransport('updateReportUserProfile',[user.email,name.value,initials.value],await window.ReportAuth.token());if(currentUser&&currentUser.email===user.email){currentUser={...currentUser,displayName:name.value.trim(),initials:initials.value.trim()};const avatar=document.getElementById('reportAccountMenuButton');if(avatar){avatar.textContent=currentUser.initials||'•';avatar.setAttribute('aria-label',(currentUser.displayName||'Account')+' menu');}}await refresh();}catch(error){status.textContent=error.message;save.disabled=false;}};
           fields.append(name,initials,save);box.append(fields);
+          const reset=resetsByUser.get(user.email);
+          if(reset){
+            const issue=document.createElement('button');issue.type='button';issue.textContent='Reset password';issue.style.cssText='min-height:44px;padding:8px 16px';
+            issue.onclick=async()=>{
+              if(!confirm('Aktifkan kode reset selama 3 jam? Pastikan identitas pengguna sudah diverifikasi.'))return;
+              issue.disabled=true;
+              try{
+                const issued=await accessTransport('issueReportPasswordReset',[reset.username],await window.ReportAuth.token());
+                await refresh();
+                status.textContent='Kode reset aktif untuk '+issued.username+': '+issued.code+' — bagikan kepada pengguna melalui cara yang aman. Dibuat: '+new Date(issued.issuedAt).toLocaleString()+'; berlaku sampai: '+new Date(issued.expiresAt).toLocaleString()+'.';
+              }catch(error){status.textContent=error.message;issue.disabled=false;}
+            };
+            box.append(issue);
+          }
           if(user.role==='member')action(box,'Cabut akses','revokeReportAccess',[user.email],'Cabut akses '+user.email+'?');
         }
         status.textContent='Pengguna baru yang kamu izinkan mendapat akses member.';
@@ -226,38 +225,112 @@
     card.innerHTML='<h1 id="reportLoginTitle" style="font-size:20px;margin:0 0 12px">NTIC 報告記録</h1><p id="reportLoginIntro">ログインする場合は登録した名前とパスワードを入力してください。アクセス申請の場合は、確認用パスワードも入力してください。<br>To log in, enter your registered name and password. To request access, enter the confirmation password as well.</p><form id="reportLoginForm" style="display:grid;gap:8px;text-align:left"><label for="reportLoginUsername">名前 / Name</label><small style="color:#64748b;font-size:12px">Gunakan huruf Latin, bukan Jepang. Huruf besar/kecil tidak dibedakan.</small><input id="reportLoginUsername" autocomplete="username" maxlength="100" required style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportLoginPassword">パスワード（4〜6文字） / Password (4–6 characters)</label><input id="reportLoginPassword" type="password" autocomplete="current-password" minlength="4" maxlength="6" required style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportConfirmPassword">確認用パスワード（申請時のみ） / Confirm password (request only)</label><input id="reportConfirmPassword" type="password" autocomplete="new-password" maxlength="6" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><button id="reportLoginSubmit" type="submit" style="min-height:46px;padding:10px;border:0;border-radius:8px;background:#0f766e;color:white;font:600 14px Inter,system-ui;cursor:pointer">ログイン / Log in</button></form><button id="reportRequestAccess" type="button" style="min-height:44px;margin:10px auto 0;padding:8px 16px;border:1px solid #0f766e;border-radius:8px;background:white;color:#0f766e;font:600 14px Inter,system-ui;cursor:pointer">アクセスを申請 / Request access</button><div id="reportLoginStatus" style="min-height:28px;margin:10px 0;display:flex;align-items:center;justify-content:center;gap:9px;color:#64748b"><span id="reportLoginSpinner" hidden aria-hidden="true" style="width:16px;height:16px;border:2px solid #cbd5e1;border-top-color:#0f766e;border-radius:50%;animation:reportAuthSpin .8s linear infinite"></span><p id="reportLoginMessage" role="status" aria-live="polite" style="font-size:13px;margin:0"></p></div><style>@keyframes reportAuthSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#reportLoginSpinner{animation:none}}#reportLogin button:disabled{opacity:.6;cursor:wait}</style><button id="reportLoginReload" type="button" hidden>再読み込み / Reload</button><br><a href="privacy.html" style="font-size:12px;color:#64748b">プライバシー / Privacy</a>';
     const form=card.querySelector('#reportLoginForm'),request=card.querySelector('#reportRequestAccess'),confirm=card.querySelector('#reportConfirmPassword'),submit=card.querySelector('#reportLoginSubmit');
     const forgotButton=document.createElement('button');forgotButton.id='reportForgotPasswordButton';forgotButton.type='button';forgotButton.textContent='パスワードをお忘れですか？ / Forgot password?';forgotButton.style.cssText='display:block;min-height:44px;margin:6px auto 0;padding:8px 12px;border:0;background:transparent;color:#0f766e;font:inherit;text-decoration:underline;cursor:pointer';
-    const resetPanel=document.createElement('section');resetPanel.id='reportForgotPanel';resetPanel.hidden=true;resetPanel.style.cssText='display:none;gap:8px;text-align:left';
-    resetPanel.innerHTML='<p style="margin:8px 0">管理者に再設定を依頼してください。本人確認後、管理者から届く4桁コードを入力して新しいパスワードを設定します。コードは管理者が作成してから3時間有効です。<br>Request a reset from the administrator. After identity verification, enter the 4-digit code they provide and set a new password. The code expires three hours after the administrator creates it.</p><label for="reportResetUsername">名前 / Name</label><input id="reportResetUsername" autocomplete="username" maxlength="100" required style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><button id="reportResetRequest" type="button" style="min-height:44px;padding:8px 12px">管理者にリセットを依頼 / Request reset</button><label for="reportResetCode">4桁コード / 4-digit code</label><input id="reportResetCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4}" maxlength="4" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportResetPassword">新しいパスワード（4〜6文字） / New password (4–6 characters)</label><input id="reportResetPassword" type="password" autocomplete="new-password" minlength="4" maxlength="6" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportResetConfirm">新しいパスワード（確認） / Confirm new password</label><input id="reportResetConfirm" type="password" autocomplete="new-password" minlength="4" maxlength="6" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><button id="reportResetComplete" type="button" style="min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#0f766e;color:white;font:600 14px Inter,system-ui;cursor:pointer">パスワードを再設定 / Reset password</button><button id="reportResetBack" type="button" style="min-height:44px;padding:8px 12px">ログインに戻る / Back to log in</button><p id="reportResetStatus" role="status" aria-live="polite" style="min-height:24px;margin:0;color:#475569"></p>';
-    request.after(forgotButton);forgotButton.after(resetPanel);
-    const resetUsername=resetPanel.querySelector('#reportResetUsername'),resetCode=resetPanel.querySelector('#reportResetCode'),resetPassword=resetPanel.querySelector('#reportResetPassword'),resetConfirm=resetPanel.querySelector('#reportResetConfirm'),requestReset=resetPanel.querySelector('#reportResetRequest'),completeReset=resetPanel.querySelector('#reportResetComplete'),resetStatus=resetPanel.querySelector('#reportResetStatus');
-    forgotButton.onclick=()=>{resetUsername.value=card.querySelector('#reportLoginUsername').value.trim().toLowerCase();form.hidden=true;form.style.display='none';request.hidden=true;request.style.display='none';forgotButton.hidden=true;forgotButton.style.display='none';resetPanel.hidden=false;resetPanel.style.display='grid';passwordMessage('');resetUsername.focus();};
-    resetPanel.querySelector('#reportResetBack').onclick=()=>{resetPanel.hidden=true;resetPanel.style.display='none';form.hidden=false;form.style.display='grid';request.hidden=false;request.style.display='';forgotButton.hidden=false;forgotButton.style.display='block';resetCode.value='';resetPassword.value='';resetConfirm.value='';resetStatus.textContent='';passwordMessage('');};
-    requestReset.onclick=async()=>{
-      const username=resetUsername.value.trim().toLowerCase();
-      if(!username){resetStatus.textContent='名前を入力してください。';resetUsername.focus();return;}
-      requestReset.disabled=true;completeReset.disabled=true;resetStatus.textContent='管理者に依頼しています…';
-      try{await accessTransport('requestReportPasswordReset',[username],'');resetStatus.textContent='アカウントが登録されている場合、管理者に依頼を送信しました。本人確認後、管理者からコードを受け取ってください。';}
-      catch(error){resetStatus.textContent='依頼を送信できませんでした。時間をおいてもう一度お試しください。';}
-      finally{requestReset.disabled=false;completeReset.disabled=false;}
+    const resetPanel=document.createElement('section');
+    resetPanel.id='reportForgotPanel';
+    resetPanel.hidden=true;
+    resetPanel.style.cssText='display:none;gap:12px;text-align:left';
+    resetPanel.innerHTML=
+      '<h2 style="margin:0;font-size:19px">パスワード再設定 / Reset password</h2>'+
+      '<p id="reportResetHelp" style="margin:0;color:#475569"></p>'+
+      '<form id="reportResetForm" class="report-reset-form">'+
+        '<label for="reportResetUsername">登録名 / Registered name</label>'+
+        '<input id="reportResetUsername" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>'+
+        '<fieldset id="reportResetCodeFields" hidden disabled>'+
+          '<label for="reportResetCode">4桁コード / 4-digit code</label>'+
+          '<input id="reportResetCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" required>'+
+          '<label for="reportResetPassword">新しいパスワード / New password (4–6 characters)</label>'+
+          '<input id="reportResetPassword" type="password" autocomplete="new-password" minlength="4" maxlength="6" required>'+
+          '<label for="reportResetConfirm">新しいパスワード（確認） / Confirm new password</label>'+
+          '<input id="reportResetConfirm" type="password" autocomplete="new-password" minlength="4" maxlength="6" required>'+
+        '</fieldset><button id="reportResetSubmit" type="submit"></button>'+
+      '</form><p id="reportResetStatus" role="status" aria-live="polite" style="margin:0;color:#475569"></p>'+
+      '<button id="reportResetMode" type="button"></button>'+
+      '<button id="reportResetBack" type="button">ログインに戻る / Back to log in</button>'+
+      '<style>#reportLogin{box-sizing:border-box;overflow:auto;align-items:safe center}'+
+      '#reportLogin>div{box-sizing:border-box}'+
+      '.report-reset-form,.report-reset-form fieldset:not([hidden]){display:grid;gap:8px}'+
+      '.report-reset-form fieldset{border:0;padding:0;margin:0;min-width:0}'+
+      '.report-reset-form input,#reportForgotPanel button{box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:inherit;font:inherit}'+
+      '#reportForgotPanel #reportResetSubmit{background:#0f766e;border-color:#0f766e;color:white;font-weight:600}</style>';
+    request.after(forgotButton);
+    forgotButton.after(resetPanel);
+    const resetFind=id=>resetPanel.querySelector('#'+id);
+    const resetForm=resetFind('reportResetForm'),resetUsername=resetFind('reportResetUsername');
+    const resetCode=resetFind('reportResetCode'),resetPassword=resetFind('reportResetPassword'),resetConfirm=resetFind('reportResetConfirm');
+    const codeFields=resetFind('reportResetCodeFields'),resetSubmit=resetFind('reportResetSubmit');
+    const resetStatus=resetFind('reportResetStatus'),modeButton=resetFind('reportResetMode'),back=resetFind('reportResetBack');
+    let enterCode=false;
+    function setResetMode(useCode){
+      enterCode=useCode;
+      codeFields.hidden=!useCode;
+      codeFields.disabled=!useCode;
+      resetSubmit.textContent=useCode?'パスワードを再設定 / Reset password':'管理者に依頼 / Request reset';
+      modeButton.textContent=useCode?'コードを依頼する / Request a code':'コードを入力する / Enter a code';
+      resetFind('reportResetHelp').textContent=useCode
+        ?'管理者から受け取ったコードを入力してください。承認から3時間有効です。 / Enter the code from your admin. It is valid for 3 hours after approval.'
+        :'登録名を入力すると、管理者に再設定を依頼できます。 / Enter your registered name to request a reset.';
+      resetStatus.textContent='';
+      (useCode&&resetUsername.value?resetCode:resetUsername).focus();
+    }
+    function showReset(show){
+      resetPanel.hidden=!show;
+      resetPanel.style.display=show?'grid':'none';
+      form.hidden=request.hidden=forgotButton.hidden=show;
+      form.style.display=show?'none':'grid';
+      request.style.display=show?'none':'';
+      forgotButton.style.display=show?'none':'block';
+      card.querySelector('#reportLoginIntro').hidden=show;
+    }
+    forgotButton.onclick=()=>{
+      resetForm.reset();
+      resetUsername.value=card.querySelector('#reportLoginUsername').value.trim().toLowerCase();
+      showReset(true);
+      passwordMessage('');
+      setResetMode(false);
     };
-    completeReset.onclick=async()=>{
-      const username=resetUsername.value.trim().toLowerCase(),code=resetCode.value.trim(),password=resetPassword.value;
-      if(!username){resetStatus.textContent='名前を入力してください。';resetUsername.focus();return;}
-      if(!/^[0-9]{4}$/.test(code)){resetStatus.textContent='4桁のコードを入力してください。';resetCode.focus();return;}
-      if(password.length<4||password.length>6){resetStatus.textContent='新しいパスワードは4〜6文字で入力してください。';resetPassword.focus();return;}
-      if(password!==resetConfirm.value){resetStatus.textContent='新しいパスワードが一致しません。';resetConfirm.focus();return;}
-      requestReset.disabled=true;completeReset.disabled=true;resetStatus.textContent='パスワードを再設定しています…';
-      try{
-        await accessTransport('resetReportPassword',[username,code,password],'');
-        resetPanel.hidden=true;resetPanel.style.display='none';form.hidden=false;form.style.display='grid';request.hidden=false;request.style.display='';forgotButton.hidden=false;forgotButton.style.display='block';
-        card.querySelector('#reportLoginUsername').value=username;card.querySelector('#reportLoginPassword').value='';
-        resetCode.value='';resetPassword.value='';resetConfirm.value='';resetStatus.textContent='';
-        passwordMessage('パスワードを再設定しました。新しいパスワードでログインしてください。');
-      }catch(error){
-        const detail=String(error&&error.message||error);
-        resetStatus.textContent=/RESET_CODE_INVALID/.test(detail)?'コードが正しくないか、有効期限が切れています。もう一度管理者にリセットを依頼してください。':'パスワードを再設定できませんでした。通信状態を確認してもう一度お試しください。';
+    modeButton.onclick=()=>setResetMode(!enterCode);
+    back.onclick=()=>{resetForm.reset();showReset(false);forgotButton.focus();};
+    resetForm.onsubmit=async event=>{
+      event.preventDefault();
+      const username=resetUsername.value.trim().toLowerCase();
+      const code=resetCode.value.normalize('NFKC').trim(),password=resetPassword.value;
+      if(!/^[a-z0-9][a-z0-9._@+-]{2,99}$/.test(username)){
+        resetStatus.textContent='登録名を確認してください。 / Check your registered name.';
+        resetUsername.focus();return;
       }
-      finally{requestReset.disabled=false;completeReset.disabled=false;}
+      if(enterCode&&!/^[0-9]{4}$/.test(code)){
+        resetStatus.textContent='4桁のコードを入力してください。 / Enter a 4-digit code.';
+        resetCode.focus();return;
+      }
+      if(enterCode&&password!==resetConfirm.value){
+        resetStatus.textContent='新しいパスワードが一致しません。 / The passwords do not match.';
+        resetConfirm.focus();return;
+      }
+      resetSubmit.disabled=modeButton.disabled=back.disabled=true;
+      resetStatus.textContent=enterCode?'保存中… / Saving…':'送信中… / Sending…';
+      try{
+        if(!enterCode){
+          await accessTransport('requestReportPasswordReset',[username],'');
+          setResetMode(true);
+          resetStatus.textContent='登録済みの場合、管理者に依頼が届きます。承認されたコードを管理者から受け取ってください。 / If the account is registered, your admin will receive the request. Ask them for the approved code.';
+          return;
+        }
+        await accessTransport('resetReportPassword',[username,code,password],'');
+        resetForm.reset();
+        showReset(false);
+        card.querySelector('#reportLoginUsername').value=username;
+        const loginPassword=card.querySelector('#reportLoginPassword');
+        loginPassword.value='';
+        confirm.value='';
+        passwordMessage('パスワードを再設定しました。 / Password updated. Sign in with your new password.');
+        loginPassword.focus();
+      }catch(error){
+        const details=String(error?.message||error);
+        resetStatus.textContent=/RESET_CODE_INVALID/.test(details)
+          ?'コードが無効です。承認済みか管理者に確認してください。 / Invalid or expired code. Check with your admin.'
+          :enterCode?'保存結果を確認できませんでした。ログインを試してください。 / Could not confirm the update. Try signing in.'
+          :'送信結果を確認できませんでした。管理者に確認してください。 / Could not confirm delivery. Check with your admin.';
+      }finally{resetSubmit.disabled=modeButton.disabled=back.disabled=false;}
     };
     async function authenticate(requestAccess){
       confirm.required=requestAccess;
@@ -281,7 +354,9 @@
           requestOutcomeUnknown=true;
           try{sessionStorage.setItem(unknownKey,String(Date.now()+10*60*1000));}catch(_){}
           passwordMessage('申請結果を確認できませんでした。申請は届いている可能性があります。管理者へのメールを確認してください。重複送信を防ぐため、10分間は再申請できません。');
-        }else passwordMessage(requestAccess?'申請を送信できませんでした。入力内容を確認して、もう一度お試しください。':'名前またはパスワードが正しくありません。');
+        }else if(/LOGIN_THROTTLED/.test(detail))passwordMessage('試行回数が多すぎます。10分後にお試しください。 / Too many attempts. Try again in 10 minutes.');
+        else if(!requestAccess&&!/AUTH_INVALID|Invalid name/i.test(detail))passwordMessage('ログインを確認できませんでした。 / Could not verify login. Try again.');
+        else passwordMessage(requestAccess?'申請を送信できませんでした。入力内容を確認して、もう一度お試しください。':'名前またはパスワードが正しくありません。');
       }finally{confirm.required=false;submit.disabled=false;request.disabled=requestOutcomeUnknown;}
     }
     request.onclick=()=>authenticate(true);
