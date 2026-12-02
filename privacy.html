@@ -1,17 +1,19 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>プライバシー / Privacy — NTIC Report</title><style>body{max-width:720px;margin:40px auto;padding:0 20px;font:16px/1.7 system-ui;color:#0f172a;background:#f8fafc}a{color:#2563eb}</style></head><body>
 <h1>NTIC Report プライバシー</h1>
-<p>本アプリは管理者が許可したアカウントのみ利用できます。Googleログインで本人確認とアクセス権の確認を行います。</p>
-<p>未承認の方は「アクセス申請」を押せます。確認済みのGoogleアカウントの氏名とメールアドレスをアプリの設定に保存し、審査のため管理者にメールで通知します。承認前に閲覧できるのは申請状況のみで、報告データにはアクセスできません。管理者は承認・拒否・メンバーのアクセス権の取り消しを行えます。</p>
-<p>画面のコードはGitHubに保存されます。報告データはGoogle Sheets、写真はGoogle Driveに保存され、GitHubリポジトリには保存されません。Googleアカウント情報は権限確認と変更者の記録に使用します。</p>
+<p>本アプリは管理者が許可したアカウントのみ利用できます。登録した名前とパスワードでログインし、アクセス権はサーバーで確認します。</p>
+<p>未承認の方は「アクセス申請」を押せます。登録した名前とパスワードのハッシュをアプリの設定に保存し、申請した名前を管理者にメールで通知します。承認前に閲覧できるのは申請状況のみで、報告データにはアクセスできません。管理者は承認・拒否・メンバーのアクセス権の取り消しを行えます。</p>
+<p>画面のコードはGitHubに保存されます。報告データはGoogle Sheets、写真はGoogle Driveに保存され、GitHubリポジトリには保存されません。登録名は権限確認と変更者の記録に使用します。</p>
 <p>未送信の下書きや添付ファイルは、使用中のブラウザにアカウント別に保存される場合があります。個人情報を扱う際は、適切な端末とブラウザのプロフィールを使用してください。</p>
-<p>ログイントークンはページのメモリに一時的に保持します。Googleのパスワードを要求・保存することはありません。ログイン、フォント、保存機能にはGoogleのサービスを使用します。</p>
+<p>入力したパスワードそのものは保存せず、サーバー側でソルト付きハッシュを保存します。ログイントークンはこのブラウザのローカルストレージに保存されます。サーバー処理、フォント、データ保存にはGoogleのサービスを使用します。</p>
+<p>パスワードは4〜6文字です。短いパスワードは推測されやすいため、他のサービスで使っていないものを選んでください。パスワードを忘れた場合は管理者に再設定を依頼できます。管理者が本人確認を行った後、発行から3時間有効な4桁のコードを発行します。有効期間は管理者がコードを作成した時点から始まります。コードは5回まで試行でき、正しく入力すると新しいパスワードを設定できます。登録名は確認済みメールアドレスとして扱われません。</p>
 <p>アカウント、報告の訂正、復元、データの削除については管理者にお問い合わせください。</p>
 <h2 lang="en">Privacy</h2>
-<div lang="en"><p>This app is available only to accounts authorized by the administrator. Google sign-in verifies your identity and access rights.</p>
-<p>Users who are not yet authorized can select Request access. Your verified Google name and email are saved in the application's settings and emailed to the administrator for review. Before approval, you can view only your request status, not report data. The administrator can approve, reject, or revoke member access.</p>
-<p>Interface code is hosted on GitHub. Reports remain in Google Sheets and photos in Google Drive, not in the GitHub repository. Google account information is used to check access and record who makes changes.</p>
+<div lang="en"><p>This app is available only to accounts authorized by the administrator. Sign in with your registered name and password; the server checks access rights.</p>
+<p>Users who are not yet authorized can select Request access. A password hash and your registered name are stored in the application's settings; the name is emailed to the administrator for review. Before approval, you can view only your request status, not report data. The administrator can approve, reject, or revoke member access.</p>
+<p>Interface code is hosted on GitHub. Reports remain in Google Sheets and photos in Google Drive, not in the GitHub repository. Registered names are used to check access and record who makes changes.</p>
 <p>Unsent drafts and attachments may be stored in your browser, separately for each account. Use an appropriate device and browser profile when handling personal information.</p>
-<p>Sign-in tokens are held temporarily in page memory. The app does not request or store your Google password. Google services provide sign-in, fonts, and storage.</p>
+<p>The app does not store raw passwords; it stores a salted password hash on the server. Sign-in tokens are stored in this browser's local storage. Google services run the backend and provide fonts and data storage.</p>
+<p>Passwords are 4–6 characters. Short passwords are easier to guess, so choose one you do not use for other services. If you forget your password, you can request a reset from the administrator. After verifying your identity, the administrator issues a 4-digit code that expires three hours after it is created. The timer starts when the administrator creates the code, not when you request a reset. Up to five attempts are allowed. A valid code lets you set a new password. Registered names are not treated as verified email addresses.</p>
 <p>Contact the administrator for account management, report corrections, recovery, or data deletion. Code changes are available in the <a href="https://github.com/ari-ntic/Report">application repository</a>.</p></div>
 <p><a href="./">アプリに戻る / Back to the app</a></p></body></html>
