@@ -1,4 +1,4 @@
-/* Google sign-in starts a revocable 30-day device session; the ID token is not stored in browser storage. */
+/* Username/password sign-in uses a revocable 30-day device session. */
 (() => {
   'use strict';
   let token='',expires=0,waiters=[],validator,initializing=false,accessTransport,pendingToken='',pollTimer,checking=false,accountOutsideHandler,currentUser=null;
@@ -46,7 +46,14 @@
       if(user.role==='pending'){token='';expires=0;pendingToken=response.credential;showPending(user);return;}
       if(!user.sessionToken||!user.expiresAt)throw new Error('SESSION_CREATE_FAILED');
       finishSignIn(user,user.sessionToken,user.expiresAt);
-    }catch(error){token='';expires=0;clearTimeout(pollTimer);overlay().querySelector('#reportRequestAccess').hidden=true;message('ログインを確認できませんでした。再読み込みして、もう一度ログインしてください。 / Could not verify your sign-in. Reload and sign in again.',true);}
+    }catch(error){
+      token='';expires=0;clearTimeout(pollTimer);
+      if(/AUTH_(?:INVALID|EXPIRED|REQUIRED)|ACCESS_DENIED/.test(String(error&&error.message||error)))clearSavedSession();
+      window.google?.accounts?.id?.disableAutoSelect();
+      const button=overlay().querySelector('#reportGoogleButton');if(button)button.hidden=false;
+      overlay().querySelector('#reportRequestAccess').hidden=true;
+      message('ログインを確認できませんでした。Googleボタンを押して再試行してください。 / Could not verify your sign-in. Select Google to try again.',true);
+    }
   }
   function accountMenu(user){
     document.getElementById('reportAccountMenu')?.remove();
@@ -60,8 +67,9 @@
     const menu=document.createElement('div');menu.hidden=true;menu.setAttribute('role','menu');menu.style.cssText='position:absolute;right:0;top:calc(100% + 8px);width:min(280px,calc(100vw - 32px));padding:10px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 28px #0002;color:#0f172a';
     function item(label,action){const button=document.createElement('button');button.type='button';button.setAttribute('role','menuitem');button.textContent=label;button.style.cssText='display:block;width:100%;min-height:44px;text-align:left;padding:9px 12px;border:0;border-radius:8px;background:#fff;color:#0f172a;font:inherit;cursor:pointer';button.onmouseenter=()=>button.style.background='#f1f5f9';button.onmouseleave=()=>button.style.background='#fff';button.onclick=()=>{close();action();};menu.append(button);return button;}
     const adminMenuItem=user.role==='admin'?item(typeof currentLang!=='undefined'&&currentLang==='en'?'Users':'利用者',openAccessPanel):null;
+    const changePasswordMenuItem=item(typeof currentLang!=='undefined'&&currentLang==='en'?'Change password':'パスワード変更',changePasswordDialog);
     const logoutMenuItem=item(typeof currentLang!=='undefined'&&currentLang==='en'?'Log out':'ログアウト',()=>window.ReportAuth.signOut());
-    function syncMenuLanguage(){const english=typeof currentLang!=='undefined'&&currentLang==='en';trigger.setAttribute('aria-label',(user.displayName||'Account')+' menu');if(adminMenuItem)adminMenuItem.textContent=english?'Users':'利用者';logoutMenuItem.textContent=english?'Log out':'ログアウト';}
+    function syncMenuLanguage(){const english=typeof currentLang!=='undefined'&&currentLang==='en';trigger.setAttribute('aria-label',(user.displayName||'Account')+' menu');if(adminMenuItem)adminMenuItem.textContent=english?'Users':'利用者';changePasswordMenuItem.textContent=english?'Change password':'パスワード変更';logoutMenuItem.textContent=english?'Log out':'ログアウト';}
     window.addEventListener('report-language-change',syncMenuLanguage);syncMenuLanguage();
     function close(){menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(accountOutsideHandler){document.removeEventListener('click',accountOutsideHandler);accountOutsideHandler=null;}}
     trigger.onclick=()=>{const opening=menu.hidden;menu.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));if(opening){accountOutsideHandler=event=>{if(!wrap.contains(event.target))close();};setTimeout(()=>document.addEventListener('click',accountOutsideHandler),0);}};
@@ -82,13 +90,33 @@
     async function refresh(){
       reload.disabled=true;status.textContent='Memuat…';
       try{
-        const data=await accessTransport('listReportAccess',[],await window.ReportAuth.token());list.replaceChildren();
+        const adminToken=await window.ReportAuth.token();
+        const [data,resetRequests]=await Promise.all([
+          accessTransport('listReportAccess',[],adminToken),
+          accessTransport('listReportPasswordResets',[],adminToken)
+        ]);list.replaceChildren();
         function title(text){const h=document.createElement('h3');h.textContent=text;list.append(h);}
         function row(text){const box=document.createElement('div');box.style.cssText='padding:14px 0;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere';const p=document.createElement('p');p.style.margin='0 0 8px';p.textContent=text;box.append(p);list.append(box);return box;}
         function action(box,label,method,args,question){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:44px;padding:8px 16px;margin-right:8px';b.onclick=async()=>{if(question&&!confirm(question))return;box.querySelectorAll('button').forEach(x=>x.disabled=true);try{await accessTransport(method,args,await window.ReportAuth.token());await refresh();}catch(error){status.textContent=error.message;box.querySelectorAll('button').forEach(x=>x.disabled=false);}};box.append(b);}
         const requests=data.requests.filter(x=>x.status==='pending');title('Menunggu persetujuan ('+requests.length+')');
         if(!requests.length)row('Tidak ada permintaan baru.');
         for(const request of requests){const box=row((request.name?request.name+' — ':'')+request.email);action(box,'Izinkan','decideReportAccess',[request.email,request.id,'approve'],'Izinkan '+request.email+' membaca dan menggunakan laporan sebagai member?');action(box,'Tolak','decideReportAccess',[request.email,request.id,'reject']);}
+        title('Permintaan reset kata sandi ('+resetRequests.length+')');
+        if(!resetRequests.length)row('Tidak ada permintaan reset.');
+        for(const reset of resetRequests){
+          const box=row('Permintaan: '+reset.username+' · '+new Date(reset.requestedAt).toLocaleString());
+          const issue=document.createElement('button');issue.type='button';issue.textContent='Buat kode 4 digit';issue.style.cssText='min-height:44px;padding:8px 16px';
+          issue.onclick=async()=>{
+            if(!confirm('Pastikan identitas pengguna sudah diverifikasi sebelum membuat kode reset. Masa berlaku 3 jam dimulai saat kode dibuat, bukan saat permintaan diterima. Lanjutkan?'))return;
+            issue.disabled=true;
+            try{
+              const issued=await accessTransport('issueReportPasswordReset',[reset.username],await window.ReportAuth.token());
+              await refresh();
+              status.textContent='Kode reset untuk '+issued.username+': '+issued.code+' — bagikan kepada pengguna melalui cara yang aman. Dibuat: '+new Date(issued.issuedAt).toLocaleString()+'; berlaku sampai: '+new Date(issued.expiresAt).toLocaleString()+'.';
+            }catch(error){status.textContent=error.message;issue.disabled=false;}
+          };
+          box.append(issue);
+        }
         title('Sudah diizinkan');for(const user of data.users){
           const box=row(user.email+' · '+user.role),fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:minmax(150px,1fr) 90px auto;gap:8px;align-items:center;margin:8px 0';
           const name=document.createElement('input');name.type='text';name.maxLength=60;name.value=user.displayName||'';name.placeholder='Nama tampilan';name.setAttribute('aria-label','Nama tampilan');
@@ -106,24 +134,29 @@
   }
   let restoreGeneration=0,restoreStartedAt=0,restoreDeadlineTimer=0,hiddenSince=0,resumeReloadPending=false,authStarted=false,authClientId='',validatorWaitTimer=0;
   function readSavedSession(){try{return localStorage.getItem('nticReportSession')||'';}catch(_){return '';}}
+  function fallbackToGoogle(id,text,dropSession=false){
+    if(dropSession)clearSavedSession();
+    lock();window.google?.accounts?.id?.disableAutoSelect();
+    const button=overlay().querySelector('#reportGoogleButton');if(button)button.hidden=false;
+    loadGoogleSignIn(id);message(text,!dropSession,false);
+  }
   function restoreSavedSession(id,force){
     const saved=readSavedSession();if(!saved)return loadGoogleSignIn(id);
     if(!validator)return;
-    if(!force&&restoreStartedAt&&Date.now()-restoreStartedAt<12000)return;
+    if(!force&&restoreStartedAt&&Date.now()-restoreStartedAt<25000)return;
     const attempt=++restoreGeneration;restoreStartedAt=Date.now();clearTimeout(restoreDeadlineTimer);
     restoreDeadlineTimer=setTimeout(()=>{
-      if(attempt!==restoreGeneration)return;restoreStartedAt=0;restoreGeneration++;lock();loadGoogleSignIn(id);
-      message('保存されたログインを確認できませんでした。接続を確認して、もう一度お試しください。 / Could not check the saved sign-in. Check the connection and try again.',true);
-    },12000);
+      if(attempt!==restoreGeneration)return;restoreStartedAt=0;restoreGeneration++;
+      fallbackToGoogle(id,'保存されたログインを復元できませんでした。Googleでログインするか再読み込みしてください。 / Could not restore the saved session. Sign in with Google or reload.',false);
+    },25000);
     Promise.resolve().then(()=>validator(saved)).then(function(user){
       if(attempt!==restoreGeneration)return;clearTimeout(restoreDeadlineTimer);restoreStartedAt=0;
       if(user&&user.sessionToken&&user.role!=='pending'){finishSignIn(user,user.sessionToken,user.expiresAt);return;}
-      clearSavedSession();lock();loadGoogleSignIn(id);
+      fallbackToGoogle(id,'Sesi tersimpan tidak dapat dipakai. Silakan login dengan Google. / The saved session could not be used. Please sign in with Google.',true);
     }).catch(function(error){
       if(attempt!==restoreGeneration)return;clearTimeout(restoreDeadlineTimer);restoreStartedAt=0;
-      if(/AUTH_(?:INVALID|EXPIRED|REQUIRED)|ACCESS_DENIED/.test(String(error&&error.message||error))){clearSavedSession();lock();loadGoogleSignIn(id);return;}
-      lock();loadGoogleSignIn(id);
-      message('Sesi tersimpan belum dapat diperiksa. Periksa koneksi, lalu coba masuk lagi. / Could not check the saved session. Check the connection and sign in again.',true);
+      const invalid=/AUTH_(?:INVALID|EXPIRED|REQUIRED)|ACCESS_DENIED/.test(String(error&&error.message||error));
+      fallbackToGoogle(id,invalid?'Sesi tersimpan sudah tidak berlaku. Silakan login dengan Google. / The saved session is no longer valid. Please sign in with Google.':'Sesi tersimpan tidak dapat diperiksa. Periksa koneksi atau login dengan Google. / The saved session could not be checked. Check connection or sign in with Google.',invalid);
     });
   }
   function resumeSessionCheck(){
@@ -140,24 +173,29 @@
     if(readSavedSession()){
       if(validator)restoreSavedSession(authClientId,false);
       else{
-        /* keep the page blank while session validation runs */
         clearTimeout(validatorWaitTimer);validatorWaitTimer=setTimeout(()=>{
-          if(validator||!readSavedSession())return;lock();loadGoogleSignIn(authClientId);
-          message('保存されたログインを確認できませんでした。もう一度お試しください。 / Could not check the saved sign-in. Please try again.',true);
+          if(validator||!readSavedSession())return;
+          fallbackToGoogle(authClientId,'保存されたログインを復元できませんでした。Googleでログインしてください。 / Could not restore the saved session. Please sign in with Google.',false);
         },8000);
       }
       return;
     }
     loadGoogleSignIn(authClientId);
   }
+  function renderGoogleButton(id){
+    const btnHost=document.getElementById('reportGoogleButton');if(!btnHost)return;
+    btnHost.replaceChildren();
+    google.accounts.id.initialize({client_id:id,callback:credential,auto_select:false,ux_mode:'popup',itp_support:true,use_fedcm_for_button:false});
+    google.accounts.id.renderButton(btnHost,{theme:'outline',size:'medium',text:'signin_with',shape:'rectangular',width:200});
+  }
   function loadGoogleSignIn(id){
     if(initializing)return;message('',false,false);initializing=true;
+    if(window.google&&window.google.accounts&&window.google.accounts.id){initializing=false;renderGoogleButton(id);return;}
     const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;
     script.onerror=()=>{initializing=false;message('Googleログインを読み込めませんでした。再読み込みしてください。 / Could not load Google sign-in. Please reload the page.',true);};
     script.onload=()=>{
-      google.accounts.id.initialize({client_id:id,callback:credential,auto_select:true,ux_mode:'popup',itp_support:true,use_fedcm_for_button:true,button_auto_select:true});
-      google.accounts.id.renderButton(document.getElementById('reportGoogleButton'),{theme:'outline',size:'medium',text:'signin_with',shape:'rectangular',width:200});
-      google.accounts.id.prompt();
+      initializing=false;
+      renderGoogleButton(id);
     };document.head.append(script);
   }
   window.ReportAuth={
@@ -178,10 +216,96 @@
     invalidate(){clearSavedSession();lock();message('ログインし直してください。 / Please sign in again.');},
     async signOut(){const previous=token;try{if(previous&&accessTransport)await accessTransport('logoutReportSession',[],previous);}catch(_){}clearSavedSession();google.accounts?.id?.disableAutoSelect();lock();location.reload();}
   };
+  // The password-auth flow keeps the existing account and admin-panel helpers.
+  let pendingUsername='',pendingPassword='';
+  function passwordOverlay(){
+    let dialog=document.getElementById('reportLogin');if(dialog)return dialog;
+    dialog=document.createElement('section');dialog.id='reportLogin';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','reportLoginTitle');
+    dialog.style.cssText='position:fixed;inset:0;z-index:30000;background:#f8fafc;display:grid;place-items:center;padding:20px;font:15px/1.6 Inter,system-ui;color:#0f172a';
+    const card=document.createElement('div');card.style.cssText='width:min(100%,420px);padding:28px;background:white;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 24px #0f172a0d;text-align:center';
+    card.innerHTML='<h1 id="reportLoginTitle" style="font-size:20px;margin:0 0 12px">NTIC 報告記録</h1><p id="reportLoginIntro">ログインする場合は登録した名前とパスワードを入力してください。アクセス申請の場合は、確認用パスワードも入力してください。<br>To log in, enter your registered name and password. To request access, enter the confirmation password as well.</p><form id="reportLoginForm" style="display:grid;gap:8px;text-align:left"><label for="reportLoginUsername">名前 / Name</label><input id="reportLoginUsername" autocomplete="username" maxlength="100" required style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportLoginPassword">パスワード（4〜6文字） / Password (4–6 characters)</label><input id="reportLoginPassword" type="password" autocomplete="current-password" minlength="4" maxlength="6" required style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportConfirmPassword">確認用パスワード（申請時のみ） / Confirm password (request only)</label><input id="reportConfirmPassword" type="password" autocomplete="new-password" maxlength="6" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><button id="reportLoginSubmit" type="submit" style="min-height:46px;padding:10px;border:0;border-radius:8px;background:#0f766e;color:white;font:600 14px Inter,system-ui;cursor:pointer">ログイン / Log in</button></form><button id="reportRequestAccess" type="button" style="min-height:44px;margin:10px auto 0;padding:8px 16px;border:1px solid #0f766e;border-radius:8px;background:white;color:#0f766e;font:600 14px Inter,system-ui;cursor:pointer">アクセスを申請 / Request access</button><div id="reportLoginStatus" style="min-height:28px;margin:10px 0;display:flex;align-items:center;justify-content:center;gap:9px;color:#64748b"><span id="reportLoginSpinner" hidden aria-hidden="true" style="width:16px;height:16px;border:2px solid #cbd5e1;border-top-color:#0f766e;border-radius:50%;animation:reportAuthSpin .8s linear infinite"></span><p id="reportLoginMessage" role="status" aria-live="polite" style="font-size:13px;margin:0"></p></div><style>@keyframes reportAuthSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#reportLoginSpinner{animation:none}}#reportLogin button:disabled{opacity:.6;cursor:wait}</style><button id="reportLoginReload" type="button" hidden>再読み込み / Reload</button><br><a href="privacy.html" style="font-size:12px;color:#64748b">プライバシー / Privacy</a>';
+    const form=card.querySelector('#reportLoginForm'),request=card.querySelector('#reportRequestAccess'),confirm=card.querySelector('#reportConfirmPassword'),submit=card.querySelector('#reportLoginSubmit');
+    const forgotButton=document.createElement('button');forgotButton.id='reportForgotPasswordButton';forgotButton.type='button';forgotButton.textContent='パスワードをお忘れですか？ / Forgot password?';forgotButton.style.cssText='display:block;min-height:44px;margin:6px auto 0;padding:8px 12px;border:0;background:transparent;color:#0f766e;font:inherit;text-decoration:underline;cursor:pointer';
+    const resetPanel=document.createElement('section');resetPanel.id='reportForgotPanel';resetPanel.hidden=true;resetPanel.style.cssText='display:none;gap:8px;text-align:left';
+    resetPanel.innerHTML='<p style="margin:8px 0">管理者に再設定を依頼してください。本人確認後、管理者から届く4桁コードを入力して新しいパスワードを設定します。コードは管理者が作成してから3時間有効です。<br>Request a reset from the administrator. After identity verification, enter the 4-digit code they provide and set a new password. The code expires three hours after the administrator creates it.</p><label for="reportResetUsername">名前 / Name</label><input id="reportResetUsername" autocomplete="username" maxlength="100" required style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><button id="reportResetRequest" type="button" style="min-height:44px;padding:8px 12px">管理者にリセットを依頼 / Request reset</button><label for="reportResetCode">4桁コード / 4-digit code</label><input id="reportResetCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4}" maxlength="4" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportResetPassword">新しいパスワード（4〜6文字） / New password (4–6 characters)</label><input id="reportResetPassword" type="password" autocomplete="new-password" minlength="4" maxlength="6" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><label for="reportResetConfirm">新しいパスワード（確認） / Confirm new password</label><input id="reportResetConfirm" type="password" autocomplete="new-password" minlength="4" maxlength="6" style="box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><button id="reportResetComplete" type="button" style="min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#0f766e;color:white;font:600 14px Inter,system-ui;cursor:pointer">パスワードを再設定 / Reset password</button><button id="reportResetBack" type="button" style="min-height:44px;padding:8px 12px">ログインに戻る / Back to log in</button><p id="reportResetStatus" role="status" aria-live="polite" style="min-height:24px;margin:0;color:#475569"></p>';
+    request.after(forgotButton);forgotButton.after(resetPanel);
+    const resetUsername=resetPanel.querySelector('#reportResetUsername'),resetCode=resetPanel.querySelector('#reportResetCode'),resetPassword=resetPanel.querySelector('#reportResetPassword'),resetConfirm=resetPanel.querySelector('#reportResetConfirm'),requestReset=resetPanel.querySelector('#reportResetRequest'),completeReset=resetPanel.querySelector('#reportResetComplete'),resetStatus=resetPanel.querySelector('#reportResetStatus');
+    forgotButton.onclick=()=>{resetUsername.value=card.querySelector('#reportLoginUsername').value.trim().toLowerCase();form.hidden=true;form.style.display='none';request.hidden=true;request.style.display='none';forgotButton.hidden=true;forgotButton.style.display='none';resetPanel.hidden=false;resetPanel.style.display='grid';passwordMessage('');resetUsername.focus();};
+    resetPanel.querySelector('#reportResetBack').onclick=()=>{resetPanel.hidden=true;resetPanel.style.display='none';form.hidden=false;form.style.display='grid';request.hidden=false;request.style.display='';forgotButton.hidden=false;forgotButton.style.display='block';resetCode.value='';resetPassword.value='';resetConfirm.value='';resetStatus.textContent='';passwordMessage('');};
+    requestReset.onclick=async()=>{
+      const username=resetUsername.value.trim().toLowerCase();
+      if(!username){resetStatus.textContent='名前を入力してください。';resetUsername.focus();return;}
+      requestReset.disabled=true;completeReset.disabled=true;resetStatus.textContent='管理者に依頼しています…';
+      try{await accessTransport('requestReportPasswordReset',[username],'');resetStatus.textContent='アカウントが登録されている場合、管理者に依頼を送信しました。本人確認後、管理者からコードを受け取ってください。';}
+      catch(error){resetStatus.textContent='依頼を送信できませんでした。時間をおいてもう一度お試しください。';}
+      finally{requestReset.disabled=false;completeReset.disabled=false;}
+    };
+    completeReset.onclick=async()=>{
+      const username=resetUsername.value.trim().toLowerCase(),code=resetCode.value.trim(),password=resetPassword.value;
+      if(!username){resetStatus.textContent='名前を入力してください。';resetUsername.focus();return;}
+      if(!/^[0-9]{4}$/.test(code)){resetStatus.textContent='4桁のコードを入力してください。';resetCode.focus();return;}
+      if(password.length<4||password.length>6){resetStatus.textContent='新しいパスワードは4〜6文字で入力してください。';resetPassword.focus();return;}
+      if(password!==resetConfirm.value){resetStatus.textContent='新しいパスワードが一致しません。';resetConfirm.focus();return;}
+      requestReset.disabled=true;completeReset.disabled=true;resetStatus.textContent='パスワードを再設定しています…';
+      try{
+        await accessTransport('resetReportPassword',[username,code,password],'');
+        resetPanel.hidden=true;resetPanel.style.display='none';form.hidden=false;form.style.display='grid';request.hidden=false;request.style.display='';forgotButton.hidden=false;forgotButton.style.display='block';
+        card.querySelector('#reportLoginUsername').value=username;card.querySelector('#reportLoginPassword').value='';
+        resetCode.value='';resetPassword.value='';resetConfirm.value='';resetStatus.textContent='';
+        passwordMessage('パスワードを再設定しました。新しいパスワードでログインしてください。');
+      }catch(error){
+        const detail=String(error&&error.message||error);
+        resetStatus.textContent=/RESET_CODE_INVALID/.test(detail)?'コードが正しくないか、有効期限が切れています。もう一度管理者にリセットを依頼してください。':'パスワードを再設定できませんでした。通信状態を確認してもう一度お試しください。';
+      }
+      finally{requestReset.disabled=false;completeReset.disabled=false;}
+    };
+    async function authenticate(requestAccess){
+      confirm.required=requestAccess;
+      if(!form.reportValidity())return;
+      const username=card.querySelector('#reportLoginUsername').value.trim().toLowerCase(),password=card.querySelector('#reportLoginPassword').value;
+      if(password.length<4||password.length>6){passwordMessage('パスワードは4〜6文字で入力してください。');card.querySelector('#reportLoginPassword').focus();return;}
+      if(requestAccess&&password!==confirm.value){passwordMessage('パスワードと確認用パスワードが一致しません。');confirm.focus();return;}
+      pendingUsername=username;pendingPassword=password;submit.disabled=true;request.disabled=true;passwordMessage(requestAccess?'アクセスを申請しています…':'ログインしています…',false,true);
+      try{
+        const state=await accessTransport(requestAccess?'requestReportAccess':'loginReportUser',[username,password],'');
+        if(state&&state.sessionToken&&state.expiresAt){passwordFinishSignIn(state,state.sessionToken,state.expiresAt);return;}
+        passwordShowPending(Object.assign({username:username,email:username},state||{status:'none'}));
+        if(requestAccess&&state&&state.notificationSent===false)passwordMessage('申請は保存されましたが、管理者へのメール通知に失敗しました。');
+      }catch(error){form.hidden=false;request.hidden=false;passwordMessage(requestAccess?'申請を送信できませんでした。入力内容を確認して、もう一度お試しください。':'名前またはパスワードが正しくありません。');}
+      finally{confirm.required=false;submit.disabled=false;request.disabled=false;}
+    }
+    request.onclick=()=>authenticate(true);
+    form.onsubmit=event=>{event.preventDefault();authenticate(false);};
+    card.querySelector('#reportLoginReload').onclick=()=>location.reload();
+    dialog.append(card);document.body.append(dialog);return dialog;
+  }
+  function passwordMessage(text,retry=false,loading=false){const box=passwordOverlay();box.querySelector('#reportLoginMessage').textContent=text;box.querySelector('#reportLoginSpinner').hidden=!loading;box.querySelector('#reportLoginStatus').style.visibility=text?'visible':'hidden';box.querySelector('#reportLoginReload').hidden=!retry;}
+  function passwordLock(){token='';expires=0;pendingUsername='';pendingPassword='';clearTimeout(pollTimer);document.getElementById('reportAccountMenu')?.remove();document.getElementById('reportAccessPanel')?.remove();const box=passwordOverlay(),form=box.querySelector('#reportLoginForm'),request=box.querySelector('#reportRequestAccess'),forgot=box.querySelector('#reportForgotPasswordButton'),reset=box.querySelector('#reportForgotPanel');form.reset();box.hidden=false;box.style.display='grid';form.hidden=false;form.style.display='grid';request.hidden=false;request.style.display='';forgot.hidden=false;forgot.style.display='block';reset.hidden=true;reset.style.display='none';document.querySelector('.container')?.setAttribute('inert','');}
+  function passwordFinishSignIn(user,sessionToken,expiresAt){user=Object.assign({},user,{email:user.username||user.email});currentUser=user;token=sessionToken;expires=Number(expiresAt)||0;try{localStorage.setItem('nticReportSession',sessionToken);}catch(_){}pendingUsername='';pendingPassword='';clearTimeout(pollTimer);const box=passwordOverlay();box.querySelector('#reportLoginForm').reset();box.hidden=true;box.style.display='none';document.querySelector('.container')?.removeAttribute('inert');document.querySelector('.container')?.style.removeProperty('visibility');for(const job of waiters.splice(0))job.resolve(token);document.getElementById('singleInput')?.focus();window.dispatchEvent(new CustomEvent('report-login',{detail:{email:user.email,username:user.username||user.email,role:user.role}}));accountMenu(user);}
+  function passwordShowPending(user){const box=passwordOverlay();const pending=user.status==='pending',form=box.querySelector('#reportLoginForm'),request=box.querySelector('#reportRequestAccess'),forgot=box.querySelector('#reportForgotPasswordButton'),reset=box.querySelector('#reportForgotPanel');form.hidden=pending;form.style.display=pending?'none':'grid';request.hidden=pending;request.style.display=pending?'none':'';forgot.hidden=pending;forgot.style.display=pending?'none':'block';if(pending){reset.hidden=true;reset.style.display='none';}passwordMessage(pending?'管理者の承認待ちです。承認されると自動的にログインします。':'この名前はまだ許可されていません。アクセスを申請してください。');clearTimeout(pollTimer);if(pending)pollTimer=setTimeout(passwordCheckPending,20000);}
+  async function passwordCheckPending(){if(!pendingUsername||!pendingPassword||checking)return;if(document.hidden){pollTimer=setTimeout(passwordCheckPending,20000);return;}checking=true;try{const state=await accessTransport('loginReportUser',[pendingUsername,pendingPassword],'');if(state&&state.sessionToken&&state.expiresAt){passwordFinishSignIn(state,state.sessionToken,state.expiresAt);return;}passwordShowPending(Object.assign({username:pendingUsername,email:pendingUsername},state||{status:'pending'}));}catch(_){pollTimer=setTimeout(passwordCheckPending,20000);}finally{checking=false;}}
+  function passwordFallback(text,dropSession=false){if(dropSession)clearSavedSession();passwordLock();passwordMessage(text,!dropSession,false);}
+  function restorePasswordSession(force){const saved=readSavedSession();if(!saved||!validator)return;if(!force&&restoreStartedAt&&Date.now()-restoreStartedAt<25000)return;const attempt=++restoreGeneration;restoreStartedAt=Date.now();clearTimeout(restoreDeadlineTimer);restoreDeadlineTimer=setTimeout(()=>{if(attempt!==restoreGeneration)return;restoreStartedAt=0;restoreGeneration++;passwordFallback('ログイン状態を復元できませんでした。再度ログインしてください。');},25000);Promise.resolve().then(()=>validator(saved)).then(user=>{if(attempt!==restoreGeneration)return;clearTimeout(restoreDeadlineTimer);restoreStartedAt=0;if(user&&user.sessionToken&&user.role!=='pending'){passwordFinishSignIn(user,user.sessionToken,user.expiresAt);return;}passwordFallback('保存されたログイン情報は無効です。',true);}).catch(error=>{if(attempt!==restoreGeneration)return;clearTimeout(restoreDeadlineTimer);restoreStartedAt=0;const invalid=/AUTH_(?:INVALID|EXPIRED|REQUIRED)|ACCESS_DENIED/.test(String(error&&error.message||error));passwordFallback(invalid?'セッションの有効期限が切れました。再度ログインしてください。':'セッションを確認できませんでした。通信状態を確認してください。',invalid);});}
+  function initializePasswordAuth(){authStarted=true;document.querySelector('.container')?.setAttribute('inert','');document.querySelector('.container')?.style.setProperty('visibility','hidden');if(readSavedSession()){if(validator)restorePasswordSession(false);else validatorWaitTimer=setTimeout(()=>{if(validator&&readSavedSession())restorePasswordSession(false);},8000);return;}passwordOverlay();passwordMessage('',false,false);}
+  async function changePasswordDialog(){
+    const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Change password');panel.style.cssText='position:fixed;inset:0;z-index:30002;background:#0f172a88;display:grid;place-items:center;padding:16px';
+    const form=document.createElement('form');form.style.cssText='width:min(100%,400px);display:grid;gap:10px;padding:20px;background:white;border-radius:12px;font:14px/1.5 system-ui;color:#0f172a';
+    form.innerHTML='<h2 style="margin:0">パスワード変更 / Change password</h2><label>現在のパスワード / Current password<input name="current" type="password" autocomplete="current-password" minlength="4" maxlength="6" required style="display:block;box-sizing:border-box;width:100%;min-height:44px;padding:8px"></label><label>新しいパスワード（4〜6文字） / New password (4–6 characters)<input name="next" type="password" autocomplete="new-password" minlength="4" maxlength="6" required style="display:block;box-sizing:border-box;width:100%;min-height:44px;padding:8px"></label><label>確認 / Confirm new password<input name="confirm" type="password" autocomplete="new-password" minlength="4" maxlength="6" required style="display:block;box-sizing:border-box;width:100%;min-height:44px;padding:8px"></label><p role="status" style="margin:0"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-cancel>キャンセル / Cancel</button><button type="submit">変更 / Change</button></div>';
+    panel.append(form);document.body.append(panel);form.querySelector('[data-cancel]').onclick=()=>panel.remove();
+    form.onsubmit=async event=>{event.preventDefault();const status=form.querySelector('[role=status]'),current=form.elements.current.value,next=form.elements.next.value;if(next!==form.elements.confirm.value){status.textContent='新しいパスワードが一致しません。';return;}const submit=form.querySelector('[type=submit]');submit.disabled=true;status.textContent='更新しています…';try{await accessTransport('changeReportPassword',[current,next],await window.ReportAuth.token());status.textContent='パスワードを変更しました。';form.reset();setTimeout(()=>panel.remove(),900);}catch(error){status.textContent='パスワードを変更できませんでした。入力内容と通信状態を確認してください。';}finally{submit.disabled=false;}};
+    form.elements.current.focus();
+  }
+  window.ReportAuth={
+    setValidator(fn){validator=fn;if(validator&&authStarted&&readSavedSession()&&!token)restorePasswordSession(false);},
+    setAccessTransport(fn){accessTransport=fn;},
+    token(){if(token&&expires>Date.now()+30000)return Promise.resolve(token);const pending=new Promise((resolve,reject)=>waiters.push({resolve,reject}));if(readSavedSession()&&validator)restorePasswordSession(false);else if(!authStarted)initializePasswordAuth();else{passwordLock();passwordMessage('',false,false);}return pending;},
+    invalidate(){clearSavedSession();passwordLock();passwordMessage('再度ログインしてください。');},
+    async signOut(){const previous=token;try{if(previous&&accessTransport)await accessTransport('logoutReportSession',[],previous);}catch(_){}clearSavedSession();passwordLock();location.reload();}
+  };
   window.addEventListener('pageshow',event=>{if(event.persisted)resumeSessionCheck();});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){hiddenSince=Date.now();return;}
     if(hiddenSince){hiddenSince=0;resumeSessionCheck();}
   });
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initializePasswordAuth,{once:true});else initializePasswordAuth();
 })();
