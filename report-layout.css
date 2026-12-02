@@ -2268,4 +2268,89 @@ input[type="checkbox"], input[type="file"], select, button:not(:disabled), a[hre
     #packageTrashSelectedCount { align-self: center; font-size: 12px; }
     #packageTrashProgress { font-size: 12px; color: #475569; }
   .content-author{display:block;margin-top:4px;color:#64748b;font-size:11px;line-height:1.35;font-weight:400}.photo-thumb-author{display:block;color:#64748b;font-size:10px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.photo-author{font-size:11px}
-  
+
+
+/* Pinch-to-resize text on phones. The page itself stays at the device width. */
+@media (max-width: 1000px), (pointer: coarse) {
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  /* Keep ordinary one-finger scrolling; the two-finger gesture is handled by JS. */
+  html, body {
+    touch-action: pan-x pan-y;
+  }
+  .container, .app-layout, .app-layout > *,
+  .col-left, .col-center, .col-right, .col-bottom-reports {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-layout { width: 100%; }
+  .container, .app-layout, .app-layout > *,
+  .side-panel-title, .attention-item, .activity-item,
+  .photo-thumb-caption, .gallery-photo-caption {
+    overflow-wrap: anywhere;
+  }
+  img, video, canvas { max-width: 100%; }
+}
+
+
+/* v3: header layout must reserve a dedicated area for title and account/language actions. */
+@media (max-width: 1000px), (pointer: coarse) {
+  .header-card {
+    height: auto !important;
+    min-height: 74px !important;
+    max-height: none !important;
+    padding: 10px 12px !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    overflow: visible !important;
+  }
+  .header-titles {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .header-titles h2,
+  .header-card .header-titles h2,
+  .header-card #uiTitle {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    text-overflow: clip !important;
+  }
+  .header-titles p {
+    height: auto !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  #headerActions {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    align-self: flex-start !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+  #headerActions .lang-toggle-btn,
+  #reportAccountMenu .report-account-trigger {
+    flex: 0 0 38px !important;
+  }
+}
+/* Disable native scroll anchoring while our pinch handler preserves the pinch focal point. */
+html.app-pinch-text-active,
+html.app-pinch-text-active body {
+  overflow-anchor: none !important;
+}
+
