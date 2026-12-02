@@ -338,26 +338,32 @@
       const username=card.querySelector('#reportLoginUsername').value.trim().toLowerCase(),password=card.querySelector('#reportLoginPassword').value;
       if(password.length<4||password.length>6){passwordMessage('パスワードは4〜6文字で入力してください。');card.querySelector('#reportLoginPassword').focus();return;}
       if(requestAccess&&password!==confirm.value){passwordMessage('パスワードと確認用パスワードが一致しません。');confirm.focus();return;}
-      const unknownKey='nticAccessRequestUnknown:'+username;
-      if(requestAccess){try{if(Number(sessionStorage.getItem(unknownKey)||0)>Date.now()){request.disabled=true;passwordMessage('申請結果を確認できていません。管理者へのメールを確認してください。重複送信を防ぐため、10分間は再申請できません。');return;}sessionStorage.removeItem(unknownKey);}catch(_){}}
+      if(submit.disabled)return;
       pendingUsername=username;pendingPassword=password;submit.disabled=true;request.disabled=true;passwordMessage(requestAccess?'アクセスを申請しています…':'ログインしています…',false,true);
-      let requestOutcomeUnknown=false;
+
       try{
         const state=await accessTransport(requestAccess?'requestReportAccess':'loginReportUser',[username,password],'');
         if(state&&state.sessionToken&&state.expiresAt){passwordFinishSignIn(state,state.sessionToken,state.expiresAt);return;}
         passwordShowPending(Object.assign({username:username,email:username},state||{status:'none'}));
-        if(requestAccess&&state&&state.notificationSent===false)passwordMessage('申請は保存されましたが、管理者へのメール通知に失敗しました。');
+        if(requestAccess&&state&&state.notificationSent===false){
+          passwordMessage('申請は保存済みです。通知を確認できません。5分後に再通知できます。 / Request saved. If needed, retry the notification after 5 minutes.');
+          request.hidden=false;request.style.display='';
+        }
       }catch(error){
         const detail=String(error&&error.message||error);
         form.hidden=false;request.hidden=false;
         if(requestAccess&&/server did not respond/i.test(detail)){
-          requestOutcomeUnknown=true;
-          try{sessionStorage.setItem(unknownKey,String(Date.now()+10*60*1000));}catch(_){}
-          passwordMessage('申請結果を確認できませんでした。申請は届いている可能性があります。管理者へのメールを確認してください。重複送信を防ぐため、10分間は再申請できません。');
+          // Read the result without submitting another access request or email.
+          try{
+            const verified=await accessTransport('loginReportUser',[username,password],'');
+            if(verified?.sessionToken&&verified.expiresAt){passwordFinishSignIn(verified,verified.sessionToken,verified.expiresAt);return;}
+            if(verified?.status==='pending'){passwordShowPending(verified);return;}
+          }catch(_){}
+          passwordMessage('申請結果を確認できませんでした。ログインで状態を確認するか、再申請してください。 / Delivery unconfirmed. Sign in to check, or retry the request.');
         }else if(/LOGIN_THROTTLED/.test(detail))passwordMessage('試行回数が多すぎます。10分後にお試しください。 / Too many attempts. Try again in 10 minutes.');
         else if(!requestAccess&&!/AUTH_INVALID|Invalid name/i.test(detail))passwordMessage('ログインを確認できませんでした。 / Could not verify login. Try again.');
         else passwordMessage(requestAccess?'申請を送信できませんでした。入力内容を確認して、もう一度お試しください。':'名前またはパスワードが正しくありません。');
-      }finally{confirm.required=false;submit.disabled=false;request.disabled=requestOutcomeUnknown;}
+      }finally{confirm.required=false;submit.disabled=false;request.disabled=false;}
     }
     request.onclick=()=>authenticate(true);
     form.onsubmit=event=>{event.preventDefault();authenticate(false);};
