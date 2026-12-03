@@ -93,11 +93,15 @@
     return new Promise((resolve, reject) => {
       const id = channel+'_'+(++nextId);
       const authCall=method==='getReportSession'||method==='loginReportUser'||method==='requestReportAccess'||method==='requestReportPasswordReset'||method==='resetReportPassword'||method==='changeReportPassword'||method==='logoutReportSession'||method==='listReportPasswordResets'||method==='issueReportPasswordReset';
-      const configuredTimeout=authCall?(Number(config.authRequestTimeoutMs)||30000):Number(config.requestTimeoutMs)||180000;
+      // Credential hashing can outlast the general authentication RPC timeout.
+      const verifiesPassword=['loginReportUser','requestReportAccess','changeReportPassword','resetReportPassword'].includes(method);
+      const configuredTimeout=verifiesPassword
+        ? Number(config.passwordRequestTimeoutMs)||90000
+        : authCall?(Number(config.authRequestTimeoutMs)||30000):Number(config.requestTimeoutMs)||180000;
       const timer = setTimeout(() => {
         pending.delete(id);
         reject(Error('結果を確認できませんでした。接続を確認して再試行してください。 / The server did not respond. Check the connection and retry.'));
-      }, Math.min(configuredTimeout,authCall?60000:180000));
+      }, Math.min(configuredTimeout,verifiesPassword?120000:authCall?60000:180000));
       pending.set(id, {resolve,reject,timer});
       try {
         peer.postMessage({protocol:'ntic-report-v1',type:'call',channel,id,method,args,token},peerOrigin);
@@ -106,7 +110,7 @@
     });
   }
   window.ReportAuth.setValidator((token,onSent)=>transport('getReportSession',[],token,onSent));
-  window.ReportAuth.setAccessTransport?.((method,args,token)=>transport(method,args,token));
+  window.ReportAuth.setAccessTransport?.((method,args,token,onSent)=>transport(method,args,token,onSent));
   async function invoke(method,args){
     const token=await window.ReportAuth.token();
     try{return await transport(method,args,token);}

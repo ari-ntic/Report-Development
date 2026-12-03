@@ -250,7 +250,14 @@
       clearPending();
       const controls=[submit,request,forgot,username,password,confirmPassword];
       controls.forEach(element=>element.disabled=true);
-      passwordMessage(registering?'申請を送信中… / Sending your request…':'ログイン情報を確認中… / Checking your credentials…',false,'working');
+      passwordMessage('接続中… / Connecting…',false,'working');
+      let slowTimer;
+      const onSent=()=>{
+        passwordMessage(registering?'申請を送信中… / Sending your request…':'ログイン情報を確認中… / Checking your credentials…',false,'working');
+        slowTimer=setTimeout(()=>{
+          passwordMessage(registering?'サーバーで申請を処理中です。 / The server is still processing your request.':'サーバーでログイン情報を確認中です。 / The server is still verifying your sign-in.',false,'working');
+        },12000);
+      };
       function handle(state){
         if(state?.sessionToken&&state.expiresAt){passwordFinishSignIn(state,state.sessionToken,state.expiresAt);return true;}
         if(state?.status!=='pending')return false;
@@ -261,9 +268,11 @@
       }
       try{
         if(!accessTransport)throw Error('Service unavailable');
-        const state=await accessTransport(registering?'requestReportAccess':'loginReportUser',[name,secret],'');
+        const state=await accessTransport(registering?'requestReportAccess':'loginReportUser',[name,secret],'',onSent);
+        clearTimeout(slowTimer);
         if(!handle(state))passwordMessage('承認済みのアクセスがありません。管理者に確認してください。 / This account has no approved access. Contact your administrator.',false,'error');
       }catch(error){
+        clearTimeout(slowTimer);
         const detail=String(error?.message||error);
         if(registering&&/server did not respond|timed out/i.test(detail)){
           passwordMessage('申請が保存されたか確認中… / Checking whether your request was saved…',false,'working');
@@ -274,9 +283,12 @@
           :/AUTH_INVALID/.test(detail)
             ?'ユーザー名またはパスワードが正しくありません。 / The username or password is incorrect.'
             :registering?'申請の送信を確認できませんでした。ログインで申請状況を確認できます。 / Could not confirm delivery. Sign in to check your request status.'
-            :'ログインを確認できませんでした。接続を確認してもう一度お試しください。 / Could not verify sign-in. Check your connection and try again.';
+            :/server did not respond|timed out/i.test(detail)
+              ?'サーバーから応答がありませんでした。もう一度お試しください。 / The sign-in server did not respond. Try again.'
+              :'ログインを確認できませんでした。接続を確認してもう一度お試しください。 / Could not verify sign-in. Check your connection and try again.';
         passwordMessage(message,false,'error');
       }finally{
+        clearTimeout(slowTimer);
         controls.forEach(element=>element.disabled=false);
       }
     }
